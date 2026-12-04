@@ -1,0 +1,95 @@
+<!-- @dsCard group="Map" height=960 subtitle="Static web rendition" -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>MapMarker</title>
+<style>
+.grid { display: grid; grid-template-columns: 120px repeat(4, minmax(0, 1fr)); gap: 4px; align-items: center; }
+.h { font: 600 12px/16px var(--font-sans); color: var(--on-surface-variant); padding: 0 4px; }
+.r { font: 500 14px/20px var(--font-sans); color: var(--on-surface); }
+.stt-map { height: 72px; }
+</style>
+</head>
+<body>
+<div class="grid" style="margin-bottom: 16px">
+  <div></div><div class="h">Plain</div><div class="h">Service alert</div><div class="h">Saved, alert</div><div class="h">Selected</div>
+
+  <div class="r">Bus stop</div>
+  <div class="stt-map"><div class="stt-map__pt" style="left:50%;top:50%"><div class="stt-map-stop stt-map-stop--bus"></div></div></div>
+  <div class="stt-map"><div class="stt-map__pt" style="left:50%;top:50%"><div class="stt-map-stop stt-map-stop--bus"></div><div class="stt-map-stop-alert" aria-hidden="true">!</div></div></div>
+  <div class="stt-map"><div class="stt-map__pt" style="left:50%;top:50%"><div class="stt-map-stop stt-map-stop--bus stt-map-stop--saved"></div><div class="stt-map-stop-alert stt-map-stop-alert--saved" aria-hidden="true">!</div></div></div>
+  <div class="stt-map"><div class="stt-map__pt" style="left:50%;top:50%"><div class="stt-map-stop stt-map-stop--bus stt-map-stop--selected"></div></div></div>
+
+  <div class="r">Train station</div>
+  <div class="stt-map"><div class="stt-map__pt" style="left:50%;top:50%"><div class="stt-map-station"><span class="stt-icon" aria-hidden="true">train</span></div></div></div>
+  <div class="stt-map"><div class="stt-map__pt" style="left:50%;top:50%"><div class="stt-map-station"><span class="stt-icon" aria-hidden="true">train</span></div><div class="stt-map-stop-alert stt-map-stop-alert--station" aria-hidden="true">!</div></div></div>
+  <div class="stt-map"><div class="stt-map__pt" style="left:50%;top:50%"><div class="stt-map-station stt-map-station--saved"><span class="stt-icon" aria-hidden="true">train</span></div><div class="stt-map-stop-alert stt-map-stop-alert--saved-station" aria-hidden="true">!</div></div></div>
+  <div class="stt-map"><div class="stt-map__pt" style="left:50%;top:50%"><div class="stt-map-station stt-map-station--selected"><span class="stt-icon" aria-hidden="true">train</span></div></div></div>
+
+  <div class="r">Cable car station</div>
+  <div class="stt-map"><div class="stt-map__pt" style="left:50%;top:50%"><div class="stt-map-station stt-map-station--cable-car"><span class="stt-icon" aria-hidden="true">gondola_lift</span></div></div></div>
+  <div class="stt-map"><div class="stt-map__pt" style="left:50%;top:50%"><div class="stt-map-station stt-map-station--cable-car"><span class="stt-icon" aria-hidden="true">gondola_lift</span></div><div class="stt-map-stop-alert stt-map-stop-alert--station" aria-hidden="true">!</div></div></div>
+  <div class="stt-map"><div class="stt-map__pt" style="left:50%;top:50%"><div class="stt-map-station stt-map-station--cable-car stt-map-station--saved"><span class="stt-icon" aria-hidden="true">gondola_lift</span></div><div class="stt-map-stop-alert stt-map-stop-alert--saved-station" aria-hidden="true">!</div></div></div>
+  <div class="stt-map"><div class="stt-map__pt" style="left:50%;top:50%"><div class="stt-map-station stt-map-station--cable-car stt-map-station--selected"><span class="stt-icon" aria-hidden="true">gondola_lift</span></div></div></div>
+</div>
+<div class="grid">
+  <div></div><div class="h">Plain</div><div class="h">Live count</div><div class="h">None left / no heading</div><div class="h">Selected / not current</div>
+
+  <div class="r">Parking</div>
+  <div class="stt-map"><div class="stt-map__pt" style="left:50%;top:50%"><div class="stt-map-tile stt-map-tile--parking"><span class="stt-icon" aria-hidden="true">local_parking</span></div></div></div>
+  <div class="stt-map"><div class="stt-map__pt stt-map-tile--parking" style="left:50%;top:50%"><div class="stt-map-tile stt-map-tile--parking"><span class="stt-icon" aria-hidden="true">local_parking</span></div><div class="stt-map-count">124</div></div></div>
+  <div class="stt-map"><div class="stt-map__pt stt-map-tile--parking" style="left:50%;top:50%"><div class="stt-map-tile stt-map-tile--parking"><span class="stt-icon" aria-hidden="true">local_parking</span></div><div class="stt-map-count stt-map-count--none">0</div></div></div>
+  <div class="stt-map"><div class="stt-map__pt" style="left:50%;top:50%"><div class="stt-map-tile stt-map-tile--parking stt-map-tile--selected"><span class="stt-icon" aria-hidden="true">local_parking</span></div></div></div>
+
+  <div class="r">Bike sharing</div>
+  <div class="stt-map"><div class="stt-map__pt" style="left:50%;top:50%"><div class="stt-map-tile stt-map-tile--bike-sharing"><span class="stt-icon" aria-hidden="true">pedal_bike</span></div></div></div>
+  <div class="stt-map"><div class="stt-map__pt stt-map-tile--bike-sharing" style="left:50%;top:50%"><div class="stt-map-tile stt-map-tile--bike-sharing"><span class="stt-icon" aria-hidden="true">pedal_bike</span></div><div class="stt-map-count">7</div></div></div>
+  <div class="stt-map"><div class="stt-map__pt stt-map-tile--bike-sharing" style="left:50%;top:50%"><div class="stt-map-tile stt-map-tile--bike-sharing"><span class="stt-icon" aria-hidden="true">pedal_bike</span></div><div class="stt-map-count stt-map-count--none">0</div></div></div>
+  <div class="stt-map"><div class="stt-map__pt" style="left:50%;top:50%"><div class="stt-map-tile stt-map-tile--bike-sharing stt-map-tile--selected"><span class="stt-icon" aria-hidden="true">pedal_bike</span></div></div></div>
+
+  <div class="r">Car sharing</div>
+  <div class="stt-map"><div class="stt-map__pt" style="left:50%;top:50%"><div class="stt-map-tile stt-map-tile--car-sharing"><span class="stt-icon" aria-hidden="true">directions_car</span></div></div></div>
+  <div class="stt-map"><div class="stt-map__pt stt-map-tile--car-sharing" style="left:50%;top:50%"><div class="stt-map-tile stt-map-tile--car-sharing"><span class="stt-icon" aria-hidden="true">directions_car</span></div><div class="stt-map-count">2</div></div></div>
+  <div class="stt-map"><div class="stt-map__pt stt-map-tile--car-sharing" style="left:50%;top:50%"><div class="stt-map-tile stt-map-tile--car-sharing"><span class="stt-icon" aria-hidden="true">directions_car</span></div><div class="stt-map-count stt-map-count--none">0</div></div></div>
+  <div class="stt-map"><div class="stt-map__pt" style="left:50%;top:50%"><div class="stt-map-tile stt-map-tile--car-sharing stt-map-tile--selected"><span class="stt-icon" aria-hidden="true">directions_car</span></div></div></div>
+
+  <div class="r">EV charging</div>
+  <div class="stt-map"><div class="stt-map__pt" style="left:50%;top:50%"><div class="stt-map-tile stt-map-tile--charging"><span class="stt-icon" aria-hidden="true">ev_station</span></div></div></div>
+  <div class="stt-map"><div class="stt-map__pt stt-map-tile--charging" style="left:50%;top:50%"><div class="stt-map-tile stt-map-tile--charging"><span class="stt-icon" aria-hidden="true">ev_station</span></div><div class="stt-map-badge"><span class="stt-icon" aria-hidden="true">bolt</span></div><div class="stt-map-count">4</div></div></div>
+  <div class="stt-map"><div class="stt-map__pt stt-map-tile--charging" style="left:50%;top:50%"><div class="stt-map-tile stt-map-tile--charging"><span class="stt-icon" aria-hidden="true">ev_station</span></div><div class="stt-map-count stt-map-count--none">0</div></div></div>
+  <div class="stt-map"><div class="stt-map__pt" style="left:50%;top:50%"><div class="stt-map-tile stt-map-tile--out-of-service"><span class="stt-icon" aria-hidden="true">ev_station</span></div></div></div>
+
+  <div class="r">Bike boxes</div>
+  <div class="stt-map"><div class="stt-map__pt" style="left:50%;top:50%"><div class="stt-map-tile stt-map-tile--bike-parking"><span class="stt-boxed-bike" aria-hidden="true"><span class="stt-icon">pedal_bike</span></span></div></div></div>
+  <div class="stt-map"><div class="stt-map__pt stt-map-tile--bike-parking" style="left:50%;top:50%"><div class="stt-map-tile stt-map-tile--bike-parking"><span class="stt-boxed-bike" aria-hidden="true"><span class="stt-icon">pedal_bike</span></span></div><div class="stt-map-count">7</div></div></div>
+  <div class="stt-map"><div class="stt-map__pt stt-map-tile--bike-parking" style="left:50%;top:50%"><div class="stt-map-tile stt-map-tile--bike-parking"><span class="stt-boxed-bike" aria-hidden="true"><span class="stt-icon">pedal_bike</span></span></div><div class="stt-map-count stt-map-count--none">0</div></div></div>
+  <div class="stt-map"><div class="stt-map__pt" style="left:50%;top:50%"><div class="stt-map-tile stt-map-tile--bike-parking stt-map-tile--selected"><span class="stt-boxed-bike" aria-hidden="true"><span class="stt-icon">pedal_bike</span></span></div></div></div>
+
+  <div class="r">E-bike sharing</div>
+  <div class="stt-map"><div class="stt-map__pt" style="left:50%;top:50%"><div class="stt-map-tile stt-map-tile--ebike-sharing"><span class="stt-icon" aria-hidden="true">electric_bike</span></div></div></div>
+  <div class="stt-map"><div class="stt-map__pt stt-map-tile--ebike-sharing" style="left:50%;top:50%"><div class="stt-map-tile stt-map-tile--ebike-sharing"><span class="stt-icon" aria-hidden="true">electric_bike</span></div><div class="stt-map-count">2</div></div></div>
+  <div class="stt-map"><div class="stt-map__pt stt-map-tile--ebike-sharing" style="left:50%;top:50%"><div class="stt-map-tile stt-map-tile--ebike-sharing"><span class="stt-icon" aria-hidden="true">electric_bike</span></div><div class="stt-map-count stt-map-count--none">0</div></div></div>
+  <div class="stt-map"><div class="stt-map__pt" style="left:50%;top:50%"><div class="stt-map-tile stt-map-tile--out-of-service"><span class="stt-icon" aria-hidden="true">electric_bike</span></div></div></div>
+
+  <div class="r">Regional bus</div>
+  <div class="stt-map"><div class="stt-map__pt stt-map-vehicle" style="left:40%;top:50%"><div class="stt-map-vehicle__dot"><span class="stt-icon" aria-hidden="true">directions_bus</span></div><div class="stt-map-vehicle__tag">201</div><div class="stt-map-vehicle__arrow" style="transform:rotate(-40deg)"></div></div></div>
+  <div class="stt-map"><div class="stt-map__pt stt-map-vehicle" style="left:60%;top:50%"><div class="stt-map-vehicle__dot"><span class="stt-icon" aria-hidden="true">directions_bus</span></div><div class="stt-map-vehicle__tag stt-map-vehicle__tag--left">201</div><div class="stt-map-vehicle__arrow" style="transform:rotate(90deg)"></div></div></div>
+  <div class="stt-map"><div class="stt-map__pt stt-map-vehicle" style="left:40%;top:50%"><div class="stt-map-vehicle__dot"><span class="stt-icon" aria-hidden="true">directions_bus</span></div><div class="stt-map-vehicle__tag">201</div></div></div>
+  <div class="stt-map"><div class="stt-map__pt stt-map-vehicle stt-map-vehicle--stale" style="left:40%;top:50%"><div class="stt-map-vehicle__dot"><span class="stt-icon" aria-hidden="true">history</span></div><div class="stt-map-vehicle__tag">201</div></div></div>
+
+  <div class="r">City bus</div>
+  <div class="stt-map"><div class="stt-map__pt stt-map-vehicle stt-map-vehicle--city-bus" style="left:40%;top:50%"><div class="stt-map-vehicle__dot"><span class="stt-icon" aria-hidden="true">directions_bus</span></div><div class="stt-map-vehicle__tag">10A</div><div class="stt-map-vehicle__arrow" style="transform:rotate(-40deg)"></div></div></div>
+  <div class="stt-map"><div class="stt-map__pt stt-map-vehicle stt-map-vehicle--city-bus" style="left:60%;top:50%"><div class="stt-map-vehicle__dot"><span class="stt-icon" aria-hidden="true">directions_bus</span></div><div class="stt-map-vehicle__tag stt-map-vehicle__tag--left">10A</div><div class="stt-map-vehicle__arrow" style="transform:rotate(110deg)"></div></div></div>
+  <div class="stt-map"><div class="stt-map__pt stt-map-vehicle stt-map-vehicle--train" style="left:40%;top:50%"><div class="stt-map-vehicle__dot"><span class="stt-icon" aria-hidden="true">train</span></div><div class="stt-map-vehicle__tag">R</div></div></div>
+  <div class="stt-map"><div class="stt-map__pt stt-map-vehicle stt-map-vehicle--city-bus stt-map-vehicle--stale" style="left:40%;top:50%"><div class="stt-map-vehicle__dot"><span class="stt-icon" aria-hidden="true">history</span></div><div class="stt-map-vehicle__tag">10A</div></div></div>
+</div>
+<div class="grid" style="margin-top: 16px">
+  <div></div><div class="h">Position</div><div class="h">With accuracy</div><div class="h">With compass</div><div></div>
+
+  <div class="r">Your position</div>
+  <div class="stt-map"><div class="stt-map__pt" style="left:50%;top:50%"><div class="stt-map-user__dot"></div></div></div>
+  <div class="stt-map"><div class="stt-map__pt" style="left:50%;top:50%;--r:30px"><div class="stt-map-user__halo"></div><div class="stt-map-user__dot"></div></div></div>
+  <div class="stt-map"><div class="stt-map__pt" style="left:50%;top:50%;--r:30px"><div class="stt-map-user__halo"></div><div class="stt-map-user__cone" style="transform:rotate(40deg)"></div><div class="stt-map-user__dot"></div></div></div>
+  <div></div>
+</div>
+</body>
+</html>

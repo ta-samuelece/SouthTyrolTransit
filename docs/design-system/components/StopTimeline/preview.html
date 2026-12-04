@@ -1,0 +1,81 @@
+<!-- @dsCard group="Trips" height=800 subtitle="Static web rendition" -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>StopTimeline</title></head>
+<body>
+<div class="stt-col">
+  <div class="stt-timeline" aria-label="Closed: where the bus is">
+    <div class="stt-tl-row">
+      <div class="stt-tl-time"></div>
+      <div class="stt-tl-rail"><span class="stt-tl-seg stt-tl-seg--dashed stt-tl-seg--passed"></span><span class="stt-tl-seg stt-tl-seg--dashed"></span><span class="stt-tl-veh stt-tl-veh--at"><span class="stt-icon" aria-hidden="true">directions_bus</span></span></div>
+      <div class="stt-tl-main"><span class="stt-tl-title">Bus 211 is 3 stops away</span><span class="stt-tl-sub stt-tl-sub--live"><span class="stt-icon" aria-hidden="true">podcasts</span>Live · left Kardaun 14:02</span></div>
+      <span class="stt-icon stt-tl-toggle" aria-hidden="true">expand_more</span>
+    </div>
+    <div class="stt-tl-row">
+      <div class="stt-tl-time">14:08</div>
+      <div class="stt-tl-rail"><span class="stt-tl-seg stt-tl-seg--dashed"></span><span class="stt-tl-dot"></span><span class="stt-tl-seg"></span></div>
+      <div class="stt-tl-main"><span class="stt-tl-name">Bozen, Waltherplatz</span><span class="stt-tl-note">You board here</span></div>
+    </div>
+    <div class="stt-tl-row">
+      <div class="stt-tl-time"></div>
+      <div class="stt-tl-rail"><span class="stt-tl-seg"></span></div>
+      <span class="stt-tl-pill"><span class="stt-icon" aria-hidden="true">expand_more</span>9 stops · 32 min</span>
+    </div>
+    <div class="stt-tl-row">
+      <div class="stt-tl-time">14:40</div>
+      <div class="stt-tl-rail"><span class="stt-tl-seg"></span><span class="stt-tl-dot"></span><span class="stt-tl-seg stt-tl-seg--none"></span></div>
+      <div class="stt-tl-main"><span class="stt-tl-name">Klausen/Chiusa</span><span class="stt-tl-note">Get off</span></div>
+    </div>
+  </div>
+
+  <div class="stt-timeline" aria-label="Open: earlier stops, estimated">
+    <div class="stt-tl-row">
+      <div class="stt-tl-time"></div>
+      <div class="stt-tl-rail"></div>
+      <div class="stt-tl-main"><span class="stt-tl-title">Bus 211 is about 2 stops away</span><span class="stt-tl-sub">Estimated from the timetable</span></div>
+      <span class="stt-icon stt-tl-toggle" aria-hidden="true">expand_less</span>
+    </div>
+    <div class="stt-tl-row">
+      <div class="stt-tl-time"></div>
+      <div class="stt-tl-rail"><span class="stt-tl-seg stt-tl-seg--dashed stt-tl-seg--passed"></span></div>
+      <span class="stt-tl-more">Show 5 earlier stops, from Bozen/Bolzano</span>
+    </div>
+    <div class="stt-tl-row">
+      <div class="stt-tl-time">14:02</div>
+      <div class="stt-tl-rail"><span class="stt-tl-seg stt-tl-seg--dashed stt-tl-seg--passed"></span><span class="stt-tl-dot stt-tl-dot--passed"></span><span class="stt-tl-seg stt-tl-seg--dashed stt-tl-seg--passed"></span></div>
+      <div class="stt-tl-main"><span class="stt-tl-name stt-tl-name--passed">Kardaun/Cardano</span></div>
+    </div>
+    <div class="stt-tl-row">
+      <div class="stt-tl-time">14:05</div>
+      <div class="stt-tl-rail"><span class="stt-tl-seg stt-tl-seg--dashed"></span><span class="stt-tl-dot"></span><span class="stt-tl-seg stt-tl-seg--dashed"></span><span class="stt-tl-veh stt-tl-veh--before" style="opacity: 0.85"><span class="stt-icon" aria-hidden="true">directions_bus</span></span></div>
+      <div class="stt-tl-main"><span class="stt-tl-name">Bozen, Bahnhof</span></div>
+    </div>
+    <div class="stt-tl-row">
+      <div class="stt-tl-time">14:08</div>
+      <div class="stt-tl-rail"><span class="stt-tl-seg stt-tl-seg--dashed"></span><span class="stt-tl-dot"></span><span class="stt-tl-seg"></span></div>
+      <div class="stt-tl-main"><span class="stt-tl-name">Bozen, Waltherplatz</span><span class="stt-tl-note">You board here</span><div class="stt-row"><span class="stt-delay stt-delay--late">+2</span></div></div>
+    </div>
+  </div>
+
+  <div class="stt-timeline" aria-label="Trip screen: following a ride to your stop">
+    <div class="stt-tl-row">
+      <div class="stt-tl-time">14:02</div>
+      <div class="stt-tl-rail"><span class="stt-tl-seg stt-tl-seg--none"></span><span class="stt-tl-dot stt-tl-dot--passed"></span><span class="stt-tl-seg stt-tl-seg--passed"></span></div>
+      <div class="stt-tl-main"><span class="stt-tl-name stt-tl-name--passed">Bozen, Waltherplatz</span></div>
+    </div>
+    <div class="stt-tl-row stt-tl-row--marked" aria-label="Kardaun/Cardano, Your stop, 14:05, Next stop">
+      <div class="stt-tl-time">14:05</div>
+      <div class="stt-tl-rail"><span class="stt-tl-seg stt-tl-seg--passed"></span><span class="stt-tl-dot stt-tl-dot--next"></span><span class="stt-tl-seg"></span><span class="stt-tl-veh stt-tl-veh--before"><span class="stt-icon" aria-hidden="true">directions_bus</span></span></div>
+      <div class="stt-tl-main"><span class="stt-tl-name stt-tl-name--next">Kardaun/Cardano</span><span class="stt-tl-note">Next stop in 1.2 km</span><div class="stt-row"><span class="stt-delay stt-delay--late">+2</span></div></div>
+      <span class="stt-tl-dist">2.4 km</span>
+    </div>
+    <div class="stt-tl-row">
+      <div class="stt-tl-time">14:11</div>
+      <div class="stt-tl-rail"><span class="stt-tl-seg"></span><span class="stt-tl-dot"></span><span class="stt-tl-seg stt-tl-seg--none"></span></div>
+      <div class="stt-tl-main"><span class="stt-tl-name">Blumau/Prato all'Isarco</span></div>
+      <span class="stt-tl-dist">7.9 km</span>
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # AGENTS.md
 
-This file provides guidance to Codex (Codex.ai/code) when working with code in this repository.
+This file mirrors CLAUDE.md for agents that read AGENTS.md when working with code in this repository.
 
 ## Rules for AI agents - read first
 
@@ -11,19 +11,28 @@ These are not suggestions. They apply to every user of this repository, in every
 reply that they would rather batch more work into a later commit - that is a normal outcome, not a
 blocker. Full procedure: the `commit-changes` skill.
 
-**2. Never push to `main`, create a tag, or publish a release without a dedicated approval dialog.** There
-is no CI (see [no CI](docs/ai/notes/no-ci-every-check-is-local.md)), so nothing stands between a push to
-`main` and the commit every release is cut from. A GitHub release is the deploy: the app's in-app updater
-offers it to every phone on the matching channel - stable releases to everyone, `-preview.N`
-pre-releases to the Preview channel. You may work out and show the exact `git push`, `git tag` or
+**2. Never merge into `main`, create a tag, or publish a release without a dedicated approval dialog.**
+`main` is protected on GitHub: a direct push is rejected for everyone, the owner included, so every change
+reaches it through a pull request ([branch protection](docs/ai/notes/github-main-and-tag-protection.md)).
+CI runs the unit tests and lint on each pull request and must pass before a merge
+([CI](docs/ai/notes/ci-and-local-checks.md)), but it cannot judge whether a change is right for the commit
+every release is cut from. A GitHub release is the deploy: the app's in-app
+updater offers it to every phone on the matching channel - stable releases to everyone, `-preview.N`
+pre-releases to the Preview channel. You may work out and show the exact `gh pr merge`, `gh workflow run release.yml`, `git tag` or
 `python tools/release.py` command you intend to run, but you must never run it until the user has approved
 it in its own `AskUserQuestion`. `python tools/release.py --dry-run` publishes nothing and is not gated.
-Ordinary feature-branch pushes (anything other than `main`) are not gated by this rule. Full procedure:
-the `publish-release` skill.
+Pushing a feature branch is not gated by this rule. **Every release, preview or stable, has its own
+GitHub issue** from the Release template (`.github/ISSUE_TEMPLATE/release.yml`, label `release`), opened
+before the version bump and closed with the release URL - creating and closing it still need approval
+(rule 12). Full procedure: the `publish-release` skill.
+**Branch names are `<type>/<short-description>`**: type `feature/`, `fix/`, `chore/` or `docs/`, then a
+few lowercase words for the change, joined by dashes (dots allowed, as in a version) - `feature/places-cards`,
+`fix/search-reload-loop`, `chore/release-0.2.1`.
+CI fails a pull request from any other name, so it cannot be merged.
 
 **3. Split commits by subject.** App and build changes (`app/`, `core/`, `gradle/`, `*.gradle.kts`,
-`tools/`, `icons/`, `docs/` outside `docs/ai/`, `README.md`) go in one commit. Updates to AI-facing material
-(`AGENTS.md`, `docs/ai/`, `.Codex/`) go in a separate commit. Two commits means two questions in the same
+`tools/`, `icons/`, `.github/`, `docs/` outside `docs/ai/`, `README.md`) go in one commit. Updates to AI-facing material
+(`CLAUDE.md`, `docs/ai/`, `.claude/`) go in a separate commit. Two commits means two questions in the same
 approval dialog - one per commit. Bugs are tracked in
 [known defects](docs/ai/notes/known-defects.md), not in GitHub issues (rule 12): a commit that fixes one
 deletes its entry in the same commit and names the bug in its own words. Only if a GitHub issue already
@@ -41,7 +50,7 @@ messages, code comments, and identifiers are always in English. App strings are 
 they live in `values/`, `values-de/` and `values-it/` and must exist in all three (rule 9).
 
 **6. Keep the AI material in sync with reality. This one is enforced, not trusted.**
-This repo only works for agents while `AGENTS.md` and `docs/ai/` describe what is actually there. Drift
+This repo only works for agents while `CLAUDE.md` and `docs/ai/` describe what is actually there. Drift
 arrives from three directions, and all three are yours to handle:
 
 - **Work done in this chat.** If you changed how something behaves, update the documentation in the same
@@ -53,7 +62,7 @@ arrives from three directions, and all three are yours to handle:
 
 `check_docs_sync.py` also runs as a `PreToolUse` hook on every `git commit` and **blocks the commit**
 when the documentation is internally inconsistent - on any machine, for any developer, because
-`.Codex/settings.json` is committed. It fails on:
+`.claude/settings.json` is committed. It fails on:
 
 - a top-level heading that appears twice in one document - the signature of appending instead of
   replacing;
@@ -99,13 +108,13 @@ something there:
 
 - give it a `type` from the vocabulary in `docs/ai/conventions.md`, plus `title`, `description`, `tags`;
 - record provenance with `generated: { by, at }`, and add `verified` only for what you actually checked.
-  Actors are `Codex/<model>` for agents and `human:<id>` for people, so a human-reviewed document is
+  Actors are `claude-code/<model>` for agents and `human:<id>` for people, so a human-reviewed document is
   distinguishable from a machine-written one;
 - `index.md` and `log.md` are reserved for navigation and history - never concept documents;
 - add a dated `log.md` entry **only when the bundle's structure or conventions change** - not for each
   finding, which is what the note itself is for, and never for work done, which is git history.
 
-Validate with `python .Codex/scripts/check_okf.py` before committing.
+Validate with `python .claude/scripts/check_okf.py` before committing.
 
 The specification is versioned and still evolving. `docs/ai/okf-conformance.md` records the version this
 bundle targets, what v0.2 asks of us, and when the spec was last read; `check_docs_sync.py` reports that
@@ -113,25 +122,28 @@ date and flags a review once it is over 90 days old. When a newer version exists
 silently**: read the new `SPEC.md`, work out what genuinely affects this bundle, and propose the changes
 and any reorganisation to the user before touching anything.
 
-**9. Nothing checks your work but you - run the checks before calling it done.** There is no CI. For any
-change under `app/` or `core/`, run the unit tests of the modules you touched and `./gradlew lintDebug`
-(`abortOnError = true`) before reporting the work as finished, and say which ones you ran. A UI string
+**9. Run the checks before calling it done.** CI runs the same checks on every pull request, but only
+after a push ([CI](docs/ai/notes/ci-and-local-checks.md)). For any change under `app/` or `core/`, run the unit tests of the modules you touched and
+`./gradlew :app:lintGithubDebug :app:lintPlayDebug` (`abortOnError = true`) before reporting the work as
+finished, and say which ones you ran. The app has two store flavors, so its tasks name one: `github` or
+`play`. A UI string
 added to `values/strings.xml` must be added to `values-de/` and `values-it/` in the same change -
-`TranslationsTest` fails on a missing *or* a stale key. Ladin (`values-b+lld/`) is deliberately partial and
-falls back to German. Details and the opt-in network tests:
+`TranslationsTest` fails on a missing *or* a stale key. Details and the opt-in network tests:
 [test suite](docs/ai/notes/test-suite-and-opt-in-live-tests.md).
 
 **10. Signing material and `local.properties` are off limits.** Every release must be signed with the
 same key - a lost or leaked keystore strands every installed copy. Never read, print, copy or commit a
 keystore, its passwords, `local.properties` or the `TRANSIT_RELEASE_*` variables. If a build needs them and
 they are missing, stop and tell the user. `.gitignore` already excludes `*.jks`, `*.keystore` and
-`local.properties`; never weaken that.
+`local.properties`; never weaken that. The same key also lives in the `TRANSIT_RELEASE_*` secrets of the
+GitHub `release` environment: only the user sets or rotates them; never set, list values of, or echo them
+in a workflow, and never approve a `release` deployment yourself.
 
 **11. Never hard-wrap prose in a README.** One line per paragraph, one line per list item, however long it
 runs - a newline means a new paragraph and nothing else. Reflowing a sentence rewrites every line after it,
 turning a one-word change into a ten-line diff. Tables, fenced code and headings keep their own lines.
 Older wrapped paragraphs in `README.md` are unwrapped when they are next edited, not in a sweep. The
-AI-facing material - `AGENTS.md`, `docs/ai/` and `.Codex/` - stays wrapped.
+AI-facing material - `CLAUDE.md`, `docs/ai/` and `.claude/` - stays wrapped.
 
 **12. GitHub: read freely, change only after asking - and record bugs in the docs, not as issues.** The
 repository `ta-samuelece/SouthTyrolTransit` is read with the GitHub CLI (`gh`), logged in per machine with
@@ -161,21 +173,25 @@ journey planner, ODH mobility, OpenStreetMap tiles). It is written almost entire
 human steering and testing on devices. Published on GitHub as `ta-samuelece/SouthTyrolTransit`; APKs are
 distributed as GitHub release assets and installed through the app's own updater.
 
-`README.md` is the authoritative human documentation - features, architecture, modules, data sources,
-update strategies, known API limitations, the release process. Read it rather than expecting it restated
-here. `docs/API_DISCOVERY.md` details every endpoint; `docs/PUSH_BACKEND.md` is the contract for a push
+`README.md` is the short overview for people; keep it that way and put detail in `docs/`. The authoritative
+human documentation is `docs/FEATURES.md` (screens and features), `docs/DEVELOPMENT.md` (setup, tests,
+architecture, modules, data sources, update strategies, known API limitations) and `docs/RELEASING.md`
+(updater, signing, publishing). Read them rather than expecting them restated here.
+`docs/API_DISCOVERY.md` details every endpoint; `docs/PUSH_BACKEND.md` is the contract for a push
 server that does not exist yet.
 
 ## Non-obvious things that will bite you
 
 **A stop board has two sources of live times, not one.** GTFS-RT predictions come first; where GTFS-RT
 has nothing (often), the EFA departure monitor's delays are overlaid by matching line and scheduled
-minute. The README's realtime section describes only GTFS-RT. Details:
+minute. For trains EFA is the only live source - GTFS-RT carries buses only - and trains are never drawn
+on the map, since nothing gives their positions. Details:
 [live times on boards](docs/ai/notes/live-times-two-sources.md).
 
-**Material 3 Expressive is pinned to an alpha** (`material3` 1.5.0-alpha, Compose 1.13.0-alpha). Do not
-"upgrade" to the stable line - it lacks the Expressive APIs the design system uses. Opt-ins are per file
-(`@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)`). See README section 19.
+**Material 3 Expressive comes from the stable line** (`material3` 1.5.0, Compose 1.13.0), where most of
+the Expressive APIs the design system uses are no longer experimental. The few still marked experimental
+(`MaterialShapes`, `LoadingIndicator`, and `ModalBottomSheet` under `ExperimentalMaterial3Api`) need
+per-file opt-ins (`@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)`). See `docs/DEVELOPMENT.md`.
 
 **MapLibre must stay on the OpenGL ES build** (`org.maplibre.gl:android-sdk-opengl`). The default Vulkan
 build crashed the emulator's software GPU and is riskier on old devices at minSdk 26. MapLibre code lives
@@ -190,10 +206,10 @@ the system default zone for transit times. Turn a GTFS time into an `Instant` on
 `GtfsTime.instant`, and always pass `serviceDate` when building a GTFS `Departure` - its default is wrong
 after midnight. Details: [GTFS time](docs/ai/notes/gtfs-time-and-service-days.md).
 
-**Database and importer changes need extra steps, or they break users' data.** Neither Room database has
-migrations: a `UserDatabase` change without one loses saved items. An importer change does not reach
-existing installs until STA publishes a feed with a new hash. Details:
-[schedule database](docs/ai/notes/schedule-database-lifecycle.md).
+**Database and importer changes need extra steps, or they break users' data.** A schema change needs a
+Room migration: each database has one so far (`UserDatabase.MIGRATION_1_2`, `ScheduleDatabase.MIGRATION_1_2`),
+and a change without one loses saved items or the timetable. An importer change reaches existing installs only when `GtfsImporter.VERSION` is
+bumped. Details: [schedule database](docs/ai/notes/schedule-database-lifecycle.md).
 
 **Saved stops and lines are keyed by derived keys** (station key `it:22021:468`, line key `BUS:201`), and
 EFA uses different stop ids from GTFS. Changing `GtfsFiles.stationKey`, `GtfsFiles.lineKey` or
@@ -203,7 +219,9 @@ EFA uses different stop ids from GTFS. Changing `GtfsFiles.stationKey`, `GtfsFil
 ## Layout
 
 - `app/` - Application, Hilt DI, navigation, feature screens as packages under `feature/`, widget,
-  workers, the in-app updater (`update/`). Version and signing in `app/build.gradle.kts`.
+  workers. Version, signing and the two store flavors in `app/build.gradle.kts`: `src/github/` holds the
+  in-app updater and its install permission, `src/play/` the Play build's "New in X" sheet; shared code
+  reaches them through `update/UpdateSettingsRows.kt`.
 - `core/model/` - pure Kotlin/JVM: domain models, data-source interfaces (`Interfaces.kt`), realtime merge
   and freshness rules (`Realtime.kt`), time and text utilities. No Android dependency.
 - `core/data/` - network, GTFS importer and Room schedule store, EFA client and parsers, GTFS-RT,
@@ -214,8 +232,11 @@ EFA uses different stop ids from GTFS. Changing `GtfsFiles.stationKey`, `GtfsFil
   [app icons](docs/ai/notes/app-icons-and-package-name.md)).
 - `docs/` - human documentation, screenshots, `docs/design-system/` (the living UI design system:
   tokens, principles, and component specs — follow it on all UI work and update it in the same
-  session when UI patterns change; see the `design-system` skill), and `docs/fixtures/` (captured
-  real API payloads the tests use).
+  session when UI patterns change; see the `design-system` skill), `docs/fixtures/` (captured real
+  API payloads the tests use) and `docs/release-notes/` (one file per published version, read by
+  the Release workflow).
+- `.github/workflows/` - `ci.yml` (tests and lint, a required check) and `release.yml` (publishes a
+  release after the owner's approval).
 - `docs/ai/` - the AI knowledge base, an OKF v0.2 bundle (see "AI workspace" below).
 
 ## Workflow
@@ -224,9 +245,9 @@ Requires JDK 21+ (Android Studio's bundled JBR works) and the Android SDK with p
 `local.properties` points at the SDK. Then:
 
 ```bash
-./gradlew assembleDebug
-./gradlew :core:model:test :core:data:testDebugUnitTest :app:testDebugUnitTest
-./gradlew lintDebug
+./gradlew assembleGithubDebug
+./gradlew :core:model:test :core:data:testDebugUnitTest :app:testGithubDebugUnitTest :app:testPlayDebugUnitTest
+./gradlew :app:lintGithubDebug :app:lintPlayDebug
 ```
 
 On Windows use `gradlew.bat` (or `./gradlew` from Git Bash). Dependencies are declared in the version
@@ -240,10 +261,10 @@ Shared and committed, so every clone and every teammate gets it:
 - `docs/ai/` - the knowledge base, an OKF v0.2 bundle. Start at `docs/ai/index.md`; findings and standing
   facts live one per file under `docs/ai/notes/`, decisions under `docs/ai/decisions/`, current handover
   in `docs/ai/status.md`, bundle history in `docs/ai/log.md`.
-- `.Codex/skills/` runbooks loaded on demand, `.Codex/scripts/` reusable helpers, `.Codex/settings.json`
+- `.claude/skills/` runbooks loaded on demand, `.claude/scripts/` reusable helpers, `.claude/settings.json`
   shared permissions and hooks.
 
-Personal and gitignored: `.Codex/local/` (scratch), `.Codex/settings.local.json`. Personal cross-session
+Personal and gitignored: `.claude/local/` (scratch), `.claude/settings.local.json`. Personal cross-session
 memory lives outside the repo and is deliberately not shared.
 
 When a session produces something durable, promote it into `docs/ai/` or a skill before the session ends.

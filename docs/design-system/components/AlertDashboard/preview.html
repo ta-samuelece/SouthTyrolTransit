@@ -1,0 +1,47 @@
+<!-- @dsCard group="Feedback" height=420 subtitle="Static web rendition" -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>AlertDashboard</title></head>
+<body>
+<div class="stt-row" style="align-items: flex-start; gap: var(--space-16)">
+  <div class="stt-lip">
+    <div class="stt-lip__bar">
+      <button class="stt-lip__btn" aria-label="Search alerts" aria-pressed="false"><span class="stt-icon" aria-hidden="true">search</span></button>
+      <h2 class="stt-lip__title">Service alerts</h2>
+      <button class="stt-lip__btn" aria-label="Settings"><span class="stt-icon" aria-hidden="true">settings</span></button>
+    </div>
+    <div class="stt-lip__dash">
+      <div class="stt-dash">
+        <button class="stt-dash__card" aria-pressed="false" aria-label="Your lines: 3 of 5 affected now, 2 coming up">
+          <span class="stt-dash__top"><span>Your lines</span></span>
+          <span class="stt-dash__count"><b>3</b> of 5</span>
+          <span class="stt-dash__sub">affected now · 2 coming up</span>
+          <span class="stt-dash__marks"><span class="stt-badge stt-badge--bus">201</span><span class="stt-badge stt-badge--bus">110</span><span class="stt-dash__more">+1</span></span>
+        </button>
+        <button class="stt-dash__card" aria-pressed="true" aria-label="Your stops: 1 of 3 affected now">
+          <span class="stt-dash__top"><span>Your stops</span><span class="stt-icon" aria-hidden="true">check</span></span>
+          <span class="stt-dash__count"><b>1</b> of 3</span>
+          <span class="stt-dash__sub">affected now</span>
+          <span class="stt-dash__marks"><span class="stt-dash__stop" style="background: var(--on-primary); color: var(--primary)">Waltherplatz</span></span>
+        </button>
+      </div>
+    </div>
+    <div class="stt-lip__sheet"></div>
+  </div>
+  <div class="stt-lip">
+    <div class="stt-lip__bar">
+      <button class="stt-lip__btn" aria-label="Search alerts" aria-pressed="false"><span class="stt-icon" aria-hidden="true">search</span></button>
+      <h2 class="stt-lip__title">Service alerts</h2>
+      <button class="stt-lip__btn" aria-label="Settings"><span class="stt-icon" aria-hidden="true">settings</span></button>
+    </div>
+    <div class="stt-lip__dash stt-lip__dash--slim">
+      <div class="stt-dash stt-dash--slim">
+        <button class="stt-dash__card" aria-pressed="false" aria-label="Your lines: 3 of 5 affected now, 2 coming up"><span class="stt-dash__top"><span>Your lines</span></span><span class="stt-dash__count"><b>3</b>/5</span></button>
+        <button class="stt-dash__card" aria-pressed="false" aria-label="Your stops: 1 of 3 affected now"><span class="stt-dash__top"><span>Your stops</span></span><span class="stt-dash__count"><b>1</b>/3</span></button>
+      </div>
+    </div>
+    <div class="stt-lip__sheet"></div>
+  </div>
+</div>
+</body>
+</html>

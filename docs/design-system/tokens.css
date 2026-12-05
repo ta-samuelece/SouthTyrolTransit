@@ -1,0 +1,390 @@
+/* South Tyrol Transit — generated from tokens.json */
+:root, [data-theme="light"] {
+  --primary: #006a62; /* Section headers, the wheelchair mark, links and filled buttons. Text on `surface` passes 4.5:1 in every theme. */
+  --on-primary: #ffffff; /* Text and icons on `primary` (filled buttons). */
+  --primary-container: var(--secondary-container); /* Muted on purpose: an alias of `secondary-container` in every scheme (ColorScheme.mutedContainers, 2026-10-13: the bright teal shouted). FABs, the contained loading indicator and time pickers land here. In new work ask for `secondary-container`. */
+  --on-primary-container: var(--on-secondary-container); /* Alias of `on-secondary-container`, paired with `primary-container`. */
+  --secondary: #4a6360; /* Warm-stone secondary: tonal accents, inactive selection marks. */
+  --on-secondary: #ffffff; /* Text and icons on `secondary`. */
+  --secondary-container: #cce8e3; /* The emphasis container: the one hero per screen (next departure, soonest connection), the INFO banner, tonal buttons, the empty-state glyph frame, selected toggle buttons. */
+  --on-secondary-container: #051f1d; /* Text and icons on `secondary-container` (hero card, info banner, tonal buttons). */
+  --tertiary: #7a5900; /* Sun-amber accent, used sparingly. */
+  --on-tertiary: #ffffff; /* Text and icons on `tertiary`. */
+  --tertiary-container: #ffdea2; /* WARNING banner and non-disruption service-alert icon tiles. */
+  --on-tertiary-container: #261900; /* Text and icons on `tertiary-container`. */
+  --error: #ba1a1a; /* Errors in forms and controls (Material default role). */
+  --on-error: #ffffff; /* Text and icons on `error`. */
+  --error-container: #ffdad6; /* ERROR banner, error empty-state glyph frame, disruption alert icon tiles. */
+  --on-error-container: #410002; /* Text and icons on `error-container`. */
+  --background: #f5fbf8; /* Page background (same as `surface`). Pure black in the Black theme. */
+  --on-background: #171d1b; /* Body text on `background`. */
+  --surface: #f5fbf8; /* Page and app-bar background. Pure black in the Black theme. */
+  --on-surface: #171d1b; /* Primary text: destinations, titles, scheduled countdowns, on `surface` and every surface container. */
+  --surface-variant: #dae5e2; /* Neutral variant fill (Material default role). */
+  --on-surface-variant: #3f4947; /* Secondary text: platform, clock time under a countdown, departed times, body of empty states, on `surface` and every surface container. */
+  --outline: #6f7977; /* Control borders; the open connection of the two-pane layout is outlined in `primary` instead. */
+  --outline-variant: #bec9c6; /* Dividers and decorative hairlines only; below 3:1, never a control border. */
+  --inverse-surface: #2b3230; /* Snackbars. */
+  --inverse-on-surface: #ecf2ef; /* Text on `inverse-surface`. */
+  --inverse-primary: #82d5ca; /* Actions inside a snackbar. */
+  --surface-dim: #d5dbd9; /* Dimmed surface (Material default role). Black in the Black theme. */
+  --surface-bright: #f5fbf8; /* Bright surface (Material default role). */
+  --surface-container-lowest: #ffffff; /* Lowest container. Black in the Black theme. */
+  --surface-container-low: #eff5f2; /* Low container: sheets. */
+  --surface-container: #e9efec; /* Grouped list items (every SegmentedListItem and settings group), cards, unselected toggle buttons by default. */
+  --surface-container-high: #e3eae7; /* Raised containers: dialogs, menus. */
+  --surface-container-highest: #dee4e1; /* The non-live freshness pill (also over the map), unselected toggle buttons on a `surface-container` card, the open connection in two-pane layouts. */
+  --status-live: #1b6c30; /* Countdowns backed by a live prediction, the live glyph. Text on `surface` and `surface-container` in every theme. */
+  --status-on-time: #1b6c30; /* The "On time" delay label; same value as `status-live`. */
+  --status-delayed: #8a4f00; /* Delay labels ("+4") and the alert warning glyph on rows. Always text with the colour, never colour alone. */
+  --status-early: #1d5fa8; /* Early-running labels ("-1") and "Extra service". Blue, so it is never confused with late. */
+  --status-cancelled: #ba1a1a; /* Cancelled and skipped: struck-through times, the cancelled pill with its error icon. */
+  --status-stale: #6f7977; /* Not current / live data unavailable: tints ICONS only. As small text on `surface-container-highest` it misses 4.5:1, so the pill's text stays `on-surface-variant`. */
+  --delayed-container: #ffdcbe; /* Container for a highlighted delay. */
+  --on-delayed-container: #2d1600; /* Text on `delayed-container`. */
+  --live-container: #a7f5a9; /* The live freshness pill ("Live · updated 20 s ago"). */
+  --on-live-container: #002107; /* Text and icon on `live-container`. */
+  --mode-train: #3949ab; /* Train: indigo; badge with two cut corners. Same in every theme; a GTFS route colour replaces it when the feed has one. */
+  --on-mode-train: #ffffff; /* Text and icon on `mode-train`: picked by ColorContrast.readableOn (black or white, whichever contrasts more; 7.7:1). */
+  --mode-bus: #00796b; /* Regional bus: teal; pill badge. Same in every theme; a GTFS route colour replaces it when the feed has one. */
+  --on-mode-bus: #ffffff; /* Text and icon on `mode-bus`: picked by ColorContrast.readableOn (black or white, whichever contrasts more; 5.3:1). */
+  --mode-city-bus: #e65100; /* City bus: orange; 8px rounded badge. Same in every theme; a GTFS route colour replaces it when the feed has one. */
+  --on-mode-city-bus: #000000; /* Text and icon on `mode-city-bus`: picked by ColorContrast.readableOn (black or white, whichever contrasts more; 5.5:1). */
+  --mode-cable-car: #7b1fa2; /* Cable car and funicular: purple; badge with a domed top. Same in every theme; a GTFS route colour replaces it when the feed has one. */
+  --on-mode-cable-car: #ffffff; /* Text and icon on `mode-cable-car`: picked by ColorContrast.readableOn (black or white, whichever contrasts more; 8.2:1). */
+  --mode-tram: #c62828; /* Tram: red; 6px rounded badge. Same in every theme; a GTFS route colour replaces it when the feed has one. */
+  --on-mode-tram: #ffffff; /* Text and icon on `mode-tram`: picked by ColorContrast.readableOn (black or white, whichever contrasts more; 5.6:1). */
+  --mode-on-demand: #5d4037; /* On-demand bus: brown; leaf-shaped badge. Same in every theme; a GTFS route colour replaces it when the feed has one. */
+  --on-mode-on-demand: #ffffff; /* Text and icon on `mode-on-demand`: picked by ColorContrast.readableOn (black or white, whichever contrasts more; 9.3:1). */
+  --mode-walk: #607d8b; /* Walking legs: blue grey. Same in every theme; a GTFS route colour replaces it when the feed has one. */
+  --on-mode-walk: #000000; /* Text and icon on `mode-walk`: picked by ColorContrast.readableOn (black or white, whichever contrasts more; 4.8:1). */
+  --mode-other: #455a64; /* Any other mode, and alert lines with no known route. Same in every theme; a GTFS route colour replaces it when the feed has one. */
+  --on-mode-other: #ffffff; /* Text and icon on `mode-other`: picked by ColorContrast.readableOn (black or white, whichever contrasts more; 7.2:1). */
+  --mobility-parking: #1565c0; /* Map: parking tile fill; the text and border of its availability pill in light. White icon on it 5.8:1. The same in every theme. */
+  --mobility-bike-sharing: #2e7d32; /* Map: bike-sharing tile fill; its availability pill in light. White icon on it 5.1:1. The same in every theme. */
+  --mobility-car-sharing: #6a1b9a; /* Map: car-sharing tile fill; its availability pill in light. White icon on it 9.9:1. The same in every theme. */
+  --mobility-charging: #ad1457; /* Map: EV charging-station tile fill, and e-bike sharing's (told apart by the electric_bike icon); its availability pill in light; the 40px glyph heading the station sheet. White icon on it 7.0:1. The same in every theme. */
+  --mobility-bike-parking: #005662; /* Map: bike box (STA Bicibox) tile fill; its availability pill in light; the 40px glyph heading the bike box sheet. Darker than mobility-bike-sharing so the two differ in lightness, not hue alone. White glyph on it 8.4:1. The same in every theme. */
+  --on-mobility: #ffffff; /* Map: icons on a mobility tile, and the 2px ring around every map marker (tiles, vehicle circles and tags, arrows), so markers stand off the map in both styles. */
+  --mobility-badge: #f2c048; /* Map: the 16px corner badge on a mobility tile (a charging station with fast charging), ringed in on-mobility. The same in every theme. */
+  --on-mobility-badge: #261900; /* Map: the bolt on mobility-badge, 10.2:1. The same in every theme. */
+  --map-stop-saved: #f2b705; /* Map: a saved stop. Fills a stop dot; rings a train or cable car station disc in 3px. The same in every theme. */
+  --map-stop-alert: #ba1a1a; /* Map: the service-alert badge on a stop's upper right edge, ringed in on-mobility, with a white "!" from zoom 15 (6.5:1). Red, not the alert orange, because orange is the city bus colour. The same in every theme. */
+  --journey-strip: var(--inverse-surface); /* The following strip under the navigation bar and the gesture area below it: dark in every theme, the inverse surface in Light, black in Dark and Pure black. `error` replaces it when the journey is off plan or the followed run is cancelled. */
+  --on-journey-strip: var(--inverse-on-surface); /* Text and icons on `journey-strip`; `on-error` on the error strip. */
+  --strip-live: #8cd98f; /* A live countdown and the live glyph on `journey-strip`: the dark theme's `status-live` in every theme, because the strip is always dark. */
+  --strip-delayed: #ffb872; /* A delay ("+3") on `journey-strip`: the dark theme's `status-delayed` in every theme. */
+  --strip-stale: #899390; /* The line badge on `journey-strip` while the followed vehicle's position is not current: the dark theme's `status-stale` in every theme, with the age instead of a countdown. */
+  --map-user: #1a73e8; /* Map: your position. A 16px dot with a 3px white ring, an accuracy halo (12% fill, 30% 1px outline) in true metres and a 70-degree compass cone fading out from 60%. The same in every theme. */
+}
+[data-theme="dark"] {
+  --primary: #82d5ca;
+  --on-primary: #003732;
+  --primary-container: var(--secondary-container);
+  --on-primary-container: var(--on-secondary-container);
+  --secondary: #b1ccc7;
+  --on-secondary: #1c3532;
+  --secondary-container: #334b48;
+  --on-secondary-container: #cce8e3;
+  --tertiary: #f2c048;
+  --on-tertiary: #402d00;
+  --tertiary-container: #5c4300;
+  --on-tertiary-container: #ffdea2;
+  --error: #ffb4ab;
+  --on-error: #690005;
+  --error-container: #93000a;
+  --on-error-container: #ffdad6;
+  --background: #0e1513;
+  --on-background: #dee4e1;
+  --surface: #0e1513;
+  --on-surface: #dee4e1;
+  --surface-variant: #3f4947;
+  --on-surface-variant: #bec9c6;
+  --outline: #899390;
+  --outline-variant: #3f4947;
+  --inverse-surface: #dee4e1;
+  --inverse-on-surface: #2b3230;
+  --inverse-primary: #006a62;
+  --surface-dim: #0e1513;
+  --surface-bright: #343b39;
+  --surface-container-lowest: #090f0e;
+  --surface-container-low: #171d1b;
+  --surface-container: #1b2120;
+  --surface-container-high: #252b2a;
+  --surface-container-highest: #303634;
+  --status-live: #8cd98f;
+  --status-on-time: #8cd98f;
+  --status-delayed: #ffb872;
+  --status-early: #a6c8ff;
+  --status-cancelled: #ffb4ab;
+  --status-stale: #899390;
+  --delayed-container: #6a3b00;
+  --on-delayed-container: #ffdcbe;
+  --live-container: #005318;
+  --on-live-container: #a7f5a9;
+  --mobility-parking: #1565c0;
+  --mobility-bike-sharing: #2e7d32;
+  --mobility-car-sharing: #6a1b9a;
+  --mobility-charging: #ad1457;
+  --mobility-bike-parking: #005662;
+  --on-mobility: #ffffff;
+  --mobility-badge: #f2c048;
+  --on-mobility-badge: #261900;
+  --map-stop-saved: #f2b705;
+  --map-stop-alert: #ba1a1a;
+  --journey-strip: #000000;
+  --on-journey-strip: #dee4e1;
+  --strip-live: #8cd98f;
+  --strip-delayed: #ffb872;
+  --strip-stale: #899390;
+  --map-user: #1a73e8;
+}
+[data-theme="black"] {
+  --primary: #82d5ca;
+  --on-primary: #003732;
+  --primary-container: var(--secondary-container);
+  --on-primary-container: var(--on-secondary-container);
+  --secondary: #b1ccc7;
+  --on-secondary: #1c3532;
+  --secondary-container: #334b48;
+  --on-secondary-container: #cce8e3;
+  --tertiary: #f2c048;
+  --on-tertiary: #402d00;
+  --tertiary-container: #5c4300;
+  --on-tertiary-container: #ffdea2;
+  --error: #ffb4ab;
+  --on-error: #690005;
+  --error-container: #93000a;
+  --on-error-container: #ffdad6;
+  --background: #000000;
+  --on-background: #dee4e1;
+  --surface: #000000;
+  --on-surface: #dee4e1;
+  --surface-variant: #3f4947;
+  --on-surface-variant: #bec9c6;
+  --outline: #899390;
+  --outline-variant: #3f4947;
+  --inverse-surface: #dee4e1;
+  --inverse-on-surface: #2b3230;
+  --inverse-primary: #006a62;
+  --surface-dim: #000000;
+  --surface-bright: #343b39;
+  --surface-container-lowest: #000000;
+  --surface-container-low: #171d1b;
+  --surface-container: #1b2120;
+  --surface-container-high: #252b2a;
+  --surface-container-highest: #303634;
+  --status-live: #8cd98f;
+  --status-on-time: #8cd98f;
+  --status-delayed: #ffb872;
+  --status-early: #a6c8ff;
+  --status-cancelled: #ffb4ab;
+  --status-stale: #899390;
+  --delayed-container: #6a3b00;
+  --on-delayed-container: #ffdcbe;
+  --live-container: #005318;
+  --on-live-container: #a7f5a9;
+  --mobility-parking: #1565c0;
+  --mobility-bike-sharing: #2e7d32;
+  --mobility-car-sharing: #6a1b9a;
+  --mobility-charging: #ad1457;
+  --mobility-bike-parking: #005662;
+  --on-mobility: #ffffff;
+  --mobility-badge: #f2c048;
+  --on-mobility-badge: #261900;
+  --map-stop-saved: #f2b705;
+  --map-stop-alert: #ba1a1a;
+  --journey-strip: #000000;
+  --on-journey-strip: #dee4e1;
+  --strip-live: #8cd98f;
+  --strip-delayed: #ffb872;
+  --strip-stale: #899390;
+  --map-user: #1a73e8;
+}
+:root {
+  --space-2: 2px; /* Gap between items of a grouped list (SegmentedGap); gap between alert title lines. */
+  --space-3: 3px; /* Vertical padding inside a line badge. */
+  --space-4: 4px; /* Icon-to-label gap in badges and pills; gap between line chips. */
+  --space-6: 6px; /* Icon-to-label gap in the freshness pill and toggle buttons. */
+  --space-8: 8px; /* Gap between items in a row (platform, delay, alert mark); pill side padding; section-header bottom. */
+  --space-10: 10px; /* Large line badge side padding; hero card vertical rhythm; banner vertical padding. */
+  --space-12: 12px; /* Banner icon gap; empty-state rhythm; gap before the hero countdown; freshness pill end padding. */
+  --space-16: 16px; /* Screen gutter, banner side padding, card padding, hero top padding. */
+  --space-20: 20px; /* Hero card side and bottom padding; space above a section header. */
+  --space-24: 24px; /* Below the content of an expanded TopLip, and below the last item of a screen's list. */
+  --space-32: 32px; /* Empty-state side padding; loading indicator padding. */
+  --space-40: 40px; /* Empty-state vertical padding. */
+  --radius-inner: 4px; /* Inner corners between grouped list items; the flat bottom of a joined hero; the small corners of the cable-car and on-demand badges. */
+  --radius-badge-small: 6px; /* Tram, walk and other line badges. */
+  --radius-badge: 8px; /* City-bus badges; the cut corners of train badges; tappable line chips. */
+  --radius-tile: 14px; /* Alert icon tile; the large corners of cable-car and on-demand badges. */
+  --radius-large: 16px; /* Status banners (MaterialTheme.shapes.large). */
+  --radius-group: 20px; /* Outer corners of a grouped list and of standalone alert cards. */
+  --radius-hero: 28px; /* The one hero per screen (next departure, soonest connection). */
+  --radius-full: 9999px; /* Pills: status, freshness, regional-bus badges, buttons. */
+  --opacity-passed: 0.35; /* Progress.PASSED_ALPHA: the travelled part of a run and passed stops, in every view (timelines, rails, map lines and markers). */
+  --opacity-departed: 0.7; /* Connections that have already departed, which also carry a label. */
+  --opacity-pill-tint: 0.14; /* StatusPill background: the status colour at 14%. */
+  --size-badge: 26px; /* Minimum height of a line badge (32px when large). */
+  --size-badge-large: 32px; /* Minimum height of a large line badge (the hero). */
+  --size-pill: 28px; /* Minimum height of the freshness pill. */
+  --size-mode-glyph: 40px; /* ModeGlyph and the alert icon tile. */
+  --size-touch: 48px; /* Minimum touch target. */
+  --size-message-glyph: 96px; /* The shape-framed glyph of an empty or error state. */
+  --size-map-tile: 28px; /* Map: a mobility tile (36px selected), ring included. */
+  --size-map-vehicle: 30px; /* Map: a vehicle's mode-icon circle (36px selected); its line tag is 24px high. */
+  --size-map-station: 26px; /* Map: a train or cable car station disc from zoom 16 (22px disc, 2px on-mobility ring); 85% of it at zoom 15. */
+  --font-sans: Roboto, "Noto Sans", system-ui, sans-serif;
+  --text-time-display: 600 48px/52px var(--font-sans); /* The countdown of a board's next departure (hero card). Tabular figures. */
+  --text-time-hero: 600 34px/40px var(--font-sans); /* Large countdowns outside the board hero. Tabular figures. */
+  --text-time-large: 600 26px/32px var(--font-sans); /* The default Countdown on every departure row. Tabular figures. */
+  --text-time-medium: 500 18px/24px var(--font-sans); /* Compact times in connection cards and timelines. Tabular figures. */
+  --text-display-large: 400 57px/64px var(--font-sans); /* Rare; large numerals. Tabular figures (tnum). */
+  --text-display-medium: 400 45px/52px var(--font-sans); /* Rare. Tabular figures (tnum). */
+  --text-display-small: 400 36px/44px var(--font-sans); /* Rare. Tabular figures (tnum). */
+  --text-headline-large: 400 32px/40px var(--font-sans); /* Large screen titles. Tabular figures (tnum). */
+  --text-headline-medium: 400 28px/36px var(--font-sans); /* Screen titles in large top bars. Tabular figures (tnum). */
+  --text-headline-small: 400 24px/32px var(--font-sans); /* Dialog titles. Tabular figures (tnum). */
+  --text-title-large: 400 22px/28px var(--font-sans); /* Hero destination, empty-state title, top-bar titles. */
+  --text-title-medium: 500 16px/24px var(--font-sans); /* Row destination (set Medium 500), large line badge text. */
+  --text-title-small: 500 14px/20px var(--font-sans); /* Section headers, in `primary`. */
+  --text-body-large: 400 16px/24px var(--font-sans); /* Long body copy, list headlines. */
+  --text-body-medium: 400 14px/20px var(--font-sans); /* Banners, empty-state body, alert text. */
+  --text-body-small: 400 12px/16px var(--font-sans); /* Footnotes, attribution. */
+  --text-label-large: 500 14px/20px var(--font-sans); /* Line badge text (Bold 700), delay labels (Bold), buttons, the hero's "Next departure" label. Tabular figures (tnum). */
+  --text-label-medium: 500 12px/16px var(--font-sans); /* Clock time under a countdown, platform, status and freshness pills (SemiBold 600). Tabular figures (tnum). */
+  --text-label-small: 500 11px/16px var(--font-sans); /* Smallest labels. Tabular figures (tnum). */
+}
+.time-display {
+  font-family: var(--font-sans);
+  font-size: 48px;
+  line-height: 52px;
+  font-weight: 600;
+  letter-spacing: -1px;
+}
+.time-hero {
+  font-family: var(--font-sans);
+  font-size: 34px;
+  line-height: 40px;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+}
+.time-large {
+  font-family: var(--font-sans);
+  font-size: 26px;
+  line-height: 32px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.time-medium {
+  font-family: var(--font-sans);
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.display-large {
+  font-family: var(--font-sans);
+  font-size: 57px;
+  line-height: 64px;
+  font-weight: 400;
+  letter-spacing: -0.25px;
+}
+.display-medium {
+  font-family: var(--font-sans);
+  font-size: 45px;
+  line-height: 52px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.display-small {
+  font-family: var(--font-sans);
+  font-size: 36px;
+  line-height: 44px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.headline-large {
+  font-family: var(--font-sans);
+  font-size: 32px;
+  line-height: 40px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.headline-medium {
+  font-family: var(--font-sans);
+  font-size: 28px;
+  line-height: 36px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.headline-small {
+  font-family: var(--font-sans);
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.title-large {
+  font-family: var(--font-sans);
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.title-medium {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 500;
+  letter-spacing: 0.15px;
+}
+.title-small {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  letter-spacing: 0.1px;
+}
+.body-large {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
+  letter-spacing: 0.5px;
+}
+.body-medium {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+  letter-spacing: 0.25px;
+}
+.body-small {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  letter-spacing: 0.4px;
+}
+.label-large {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  letter-spacing: 0.1px;
+}
+.label-medium {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+}
+.label-small {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+}

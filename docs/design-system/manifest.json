@@ -1,0 +1,278 @@
+{
+  "manifestVersion": 3,
+  "name": "South Tyrol Transit",
+  "namespace": "SouthTyrolTransit",
+  "files": [
+    "assets/App icons/README.md",
+    "components/AlertDashboard/README.md",
+    "components/BikeIndicator/README.md",
+    "components/ChargingPointGroup/README.md",
+    "components/ConnectedToggleGroup/README.md",
+    "components/Countdown/README.md",
+    "components/CycleButton/README.md",
+    "components/DelayLabel/README.md",
+    "components/DepartureRow/README.md",
+    "components/FreshnessIndicator/README.md",
+    "components/InfoPill/README.md",
+    "components/JourneyStrip/README.md",
+    "components/LineBadge/README.md",
+    "components/MapLip/README.md",
+    "components/MapMarker/README.md",
+    "components/MessageState/README.md",
+    "components/ModeGlyph/README.md",
+    "components/NextDepartureCard/README.md",
+    "components/PageButton/README.md",
+    "components/ParkingForecastChart/README.md",
+    "components/PlaceCard/README.md",
+    "components/SectionHeader/README.md",
+    "components/StatusBanner/README.md",
+    "components/StatusPill/README.md",
+    "components/StopTimeline/README.md",
+    "components/TopLip/README.md",
+    "components/TransitLoading/README.md",
+    "components/UpdateSheet/README.md",
+    "components/bundle.css",
+    "components/index.d.ts",
+    "tokens.css"
+  ],
+  "libraries": [],
+  "components": [
+    {
+      "name": "AlertDashboard",
+      "group": "Feedback",
+      "summary": "The saved lines and stops as cards in the Alerts lip: how many are affected now, how many more are coming up, and which, each card a toggle for its filter."
+    },
+    {
+      "name": "BikeIndicator",
+      "group": "Status",
+      "summary": "Whether a run carries bicycles (GTFS bikes_allowed), as BikeIcon on its own or BikesPill."
+    },
+    {
+      "name": "ChargingPointGroup",
+      "group": "Map",
+      "summary": "One row of a charging station's sheet: the station's points of one connector type, power and cable, with how many are free and a square per point."
+    },
+    {
+      "name": "ConnectedToggleGroup",
+      "group": "Choice",
+      "summary": "A Material 3 Expressive connected button group for one choice among a few options."
+    },
+    {
+      "name": "Countdown",
+      "group": "Time",
+      "summary": "The departure hero number: \"Now\", \"3 min\", or a clock time, with the clock time underneath when under an hour away."
+    },
+    {
+      "name": "CycleButton",
+      "group": "Choice",
+      "summary": "One choice among a few values as a single button: the setting's name small on top beside a cycle icon, the current value under it, and each tap moves to the ne…"
+    },
+    {
+      "name": "DelayLabel",
+      "group": "Status",
+      "summary": "\"+4\", \"−1\", \"On time\", or a status pill for cancelled, skipped, extra and stale services: always text and colour, never colour alone."
+    },
+    {
+      "name": "DepartureRow",
+      "group": "Boards",
+      "summary": "One departure in a grouped list: line badge, destination with platform and delay, and the countdown on the right."
+    },
+    {
+      "name": "FreshnessIndicator",
+      "group": "Status",
+      "summary": "The data-freshness pill: \"Live · updated 20 s ago\", \"Scheduled\", \"Not current\", \"Live data unavailable\"."
+    },
+    {
+      "name": "InfoPill",
+      "group": "Status",
+      "summary": "A fact about a run as a small pill: the run's length, a leg's distance, the distance to the destination, \"Bikes allowed\"."
+    },
+    {
+      "name": "JourneyStrip",
+      "group": "Trips",
+      "summary": "The journey or single ride being followed, minimised: a 52px strip under the navigation bar on every screen but the one that shows it in full."
+    },
+    {
+      "name": "LineBadge",
+      "group": "Identity",
+      "summary": "A line's identity: a mode-specific shape, the mode icon and the line name on a contrast-checked colour."
+    },
+    {
+      "name": "MapLip",
+      "group": "Trips",
+      "summary": "The top of the journey, following, stop and trip screens: the map fills the lip from under the status bar, the back button and the live pill sit on it, and the…"
+    },
+    {
+      "name": "MapMarker",
+      "group": "Map",
+      "summary": "A point on the map whose shape tells its kind: stops are round dots, mobility points rounded squares, live vehicles a mode-icon circle with the line number att…"
+    },
+    {
+      "name": "MessageState",
+      "group": "Feedback",
+      "summary": "An empty or error state: a 96px expressive shape framing a 40px glyph, a title, optional body and one action."
+    },
+    {
+      "name": "ModeGlyph",
+      "group": "Identity",
+      "summary": "The mode icon inside a 40px Material expressive shape, used as the leading content of list items."
+    },
+    {
+      "name": "NextDepartureCard",
+      "group": "Boards",
+      "summary": "The hero of a stop board: the next departure with a large countdown, in the muted secondary-container so it leads without shouting."
+    },
+    {
+      "name": "PageButton",
+      "group": "Choice",
+      "summary": "The one control for paging a list in time (earlier or later departures and connections): a centred tonal button with an arrow."
+    },
+    {
+      "name": "ParkingForecastChart",
+      "group": "Map",
+      "summary": "A car park's next hours in its sheet: half-hour bars of how full it is, from two hours measured, through now, to the operator's forecast about three hours ahea…"
+    },
+    {
+      "name": "PlaceCard",
+      "group": "Planner",
+      "summary": "A saved place on the Plan screen: its round glyph, its name and the place's own name, in a row of cards that scrolls sideways."
+    },
+    {
+      "name": "SectionHeader",
+      "group": "Structure",
+      "summary": "A list section title in title-small, coloured primary, marked as a heading for TalkBack."
+    },
+    {
+      "name": "StatusBanner",
+      "group": "Feedback",
+      "summary": "A quiet inline banner for offline, stale or partial-data states, with an optional text action."
+    },
+    {
+      "name": "StatusPill",
+      "group": "Status",
+      "summary": "A small pill: an optional 14px icon and a label-medium SemiBold word in a status colour, on that colour at opacity-pill-tint."
+    },
+    {
+      "name": "StopTimeline",
+      "group": "Trips",
+      "summary": "The stops of a run as a vertical rail in the line's colour: time, dot, stop name, with the vehicle drawn where it is."
+    },
+    {
+      "name": "TopLip",
+      "group": "Planner",
+      "summary": "The top of a tab's main view as a lip: a secondary-container band from under the status bar, holding the title between two icon buttons, with the page below as…"
+    },
+    {
+      "name": "TransitLoading",
+      "group": "Feedback",
+      "summary": "The Material 3 Expressive morphing loading indicator, plain or contained; a static progress ring when animations are off."
+    },
+    {
+      "name": "UpdateSheet",
+      "group": "Feedback",
+      "summary": "The bottom sheet that offers a new version of the app and follows it through download and install, with what is new in cards above the buttons."
+    }
+  ],
+  "assetGroups": [
+    {
+      "name": "App icons",
+      "order": [
+        "alpine-route.svg",
+        "abstract-silhouette.png",
+        "dusk-peak.png",
+        "flowing-forest.png",
+        "gradient-path.png",
+        "night-route.png",
+        "sunrise-basin.png",
+        "teal-valley.png"
+      ],
+      "files": [
+        {
+          "path": "assets/App icons/alpine-route.svg",
+          "id": "37b27f159ab9765ddc12899acd3e2811"
+        },
+        {
+          "path": "assets/App icons/abstract-silhouette.png",
+          "id": "65d740551beb6b04618337c4064bc9b2"
+        },
+        {
+          "path": "assets/App icons/dusk-peak.png",
+          "id": "1bbf20b60671a3a3bd00555459fff991"
+        },
+        {
+          "path": "assets/App icons/flowing-forest.png",
+          "id": "2780ce4fc45e6b6ae30e25aa7c9ec5d7"
+        },
+        {
+          "path": "assets/App icons/gradient-path.png",
+          "id": "d4e75dd4793d19631ea6b030c50bd26d"
+        },
+        {
+          "path": "assets/App icons/night-route.png",
+          "id": "63f94b04346bb09d1fcf6c2042a8472c"
+        },
+        {
+          "path": "assets/App icons/sunrise-basin.png",
+          "id": "afe2224178556a25a683d5d3601c3720"
+        },
+        {
+          "path": "assets/App icons/teal-valley.png",
+          "id": "ed383a84bccc058bfa1de2dc4801aff1"
+        }
+      ]
+    }
+  ],
+  "storage": {
+    "files": {
+      "assets/App icons/abstract-silhouette.png": {
+        "store": "blob",
+        "id": "65d740551beb6b04618337c4064bc9b2",
+        "bytes": 1138908,
+        "type": "image/png"
+      },
+      "assets/App icons/alpine-route.svg": {
+        "store": "blob",
+        "id": "37b27f159ab9765ddc12899acd3e2811",
+        "bytes": 1221,
+        "type": "image/svg+xml"
+      },
+      "assets/App icons/dusk-peak.png": {
+        "store": "blob",
+        "id": "1bbf20b60671a3a3bd00555459fff991",
+        "bytes": 1545908,
+        "type": "image/png"
+      },
+      "assets/App icons/flowing-forest.png": {
+        "store": "blob",
+        "id": "2780ce4fc45e6b6ae30e25aa7c9ec5d7",
+        "bytes": 1048832,
+        "type": "image/png"
+      },
+      "assets/App icons/gradient-path.png": {
+        "store": "blob",
+        "id": "d4e75dd4793d19631ea6b030c50bd26d",
+        "bytes": 1380458,
+        "type": "image/png"
+      },
+      "assets/App icons/night-route.png": {
+        "store": "blob",
+        "id": "63f94b04346bb09d1fcf6c2042a8472c",
+        "bytes": 1400425,
+        "type": "image/png"
+      },
+      "assets/App icons/sunrise-basin.png": {
+        "store": "blob",
+        "id": "afe2224178556a25a683d5d3601c3720",
+        "bytes": 1358858,
+        "type": "image/png"
+      },
+      "assets/App icons/teal-valley.png": {
+        "store": "blob",
+        "id": "ed383a84bccc058bfa1de2dc4801aff1",
+        "bytes": 1491755,
+        "type": "image/png"
+      }
+    },
+    "blobBytesUsed": 9366365
+  }
+}

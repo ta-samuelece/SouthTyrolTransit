@@ -1,0 +1,78 @@
+<!-- @dsCard group="Feedback" height=660 width=1130 subtitle="Static web rendition" -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>UpdateSheet</title></head>
+<body>
+<div class="stt-row" style="align-items: flex-start; gap: var(--space-16)">
+  <section class="stt-update" aria-label="Update available">
+    <div class="stt-update__handle"></div>
+    <div class="stt-update__hero">
+      <div class="stt-update__status"><span class="stt-icon" aria-hidden="true">system_update</span><span>Update available</span></div>
+      <div class="stt-update__version">0.1.7</div>
+      <div class="stt-update__line">You have 0.1.6 · Published 1 Nov</div>
+    </div>
+    <div class="stt-update__scroll">
+      <div class="stt-update__heading">What's new</div>
+      <div class="stt-update__cards">
+        <div class="stt-update__card"><span class="stt-place-glyph"><span class="stt-icon" style="font-size: 20px" aria-hidden="true">auto_awesome</span></span><div><div class="stt-update__card-title">New app icon</div><div class="stt-update__card-body">Alpine Route. The earlier icons stay in Settings → Appearance.</div></div></div>
+        <div class="stt-update__card"><span class="stt-place-glyph"><span class="stt-icon" style="font-size: 20px" aria-hidden="true">place</span></span><div><div class="stt-update__card-title">Saved places</div><div class="stt-update__card-body">Keep Home, Work and your own places. Tap one to plan a trip there.</div></div></div>
+        <div class="stt-update__card"><span class="stt-place-glyph"><span class="stt-icon" style="font-size: 20px" aria-hidden="true">directions_bus</span></span><div><div class="stt-update__card-title">Follow a ride</div><div class="stt-update__card-body">Pick a bus on the map and follow it. A strip and a notification keep you posted.</div></div></div>
+        <div class="stt-update__card"><span class="stt-place-glyph"><span class="stt-icon" style="font-size: 20px" aria-hidden="true">layers</span></span><div><div class="stt-update__card-title">Map types</div><div class="stt-update__card-body">Standard, detailed, aerial photos and topographic, from a new button on the map.</div></div></div>
+      </div>
+      <div class="stt-update__all"><span>All changes in this version</span><span class="stt-icon" aria-hidden="true">expand_more</span></div>
+    </div>
+    <div class="stt-update__footer">
+      <div class="stt-update__grow"><button class="stt-update__btn stt-update__btn--quiet">Skip this version</button></div>
+      <button class="stt-update__btn">Later</button>
+      <button class="stt-update__btn stt-update__btn--filled">Update</button>
+    </div>
+  </section>
+  <section class="stt-update" aria-label="Downloading">
+    <div class="stt-update__hero stt-update__locked">
+      <div class="stt-update__status"><span class="stt-icon" aria-hidden="true">system_update</span><span>Downloading update…</span><span>13 / 24 MB</span></div>
+      <div class="stt-update__version">0.1.7</div>
+      <div class="stt-update__progress" role="progressbar" aria-label="Download progress" aria-valuenow="54" aria-valuemin="0" aria-valuemax="100"><span style="width: 54%"></span></div>
+      <div class="stt-update__line">Keep reading meanwhile. Android asks you to confirm the install when it is ready.</div>
+    </div>
+    <div class="stt-update__scroll">
+      <div class="stt-update__heading">What's new</div>
+      <div class="stt-update__cards">
+        <div class="stt-update__card"><span class="stt-place-glyph"><span class="stt-icon" style="font-size: 20px" aria-hidden="true">auto_awesome</span></span><div><div class="stt-update__card-title">New app icon</div><div class="stt-update__card-body">Alpine Route. The earlier icons stay in Settings → Appearance.</div></div></div>
+        <div class="stt-update__card"><span class="stt-place-glyph"><span class="stt-icon" style="font-size: 20px" aria-hidden="true">place</span></span><div><div class="stt-update__card-title">Saved places</div><div class="stt-update__card-body">Keep Home, Work and your own places. Tap one to plan a trip there.</div></div></div>
+        <div class="stt-update__card"><span class="stt-place-glyph"><span class="stt-icon" style="font-size: 20px" aria-hidden="true">directions_bus</span></span><div><div class="stt-update__card-title">Follow a ride</div><div class="stt-update__card-body">Pick a bus on the map and follow it. A strip and a notification keep you posted.</div></div></div>
+        <div class="stt-update__card"><span class="stt-place-glyph"><span class="stt-icon" style="font-size: 20px" aria-hidden="true">layers</span></span><div><div class="stt-update__card-title">Map types</div><div class="stt-update__card-body">Standard, detailed, aerial photos and topographic, from a new button on the map.</div></div></div>
+      </div>
+      <div class="stt-update__all"><span>All changes in this version</span><span class="stt-icon" aria-hidden="true">expand_more</span></div>
+    </div>
+    <div class="stt-update__footer">
+      <div class="stt-update__grow"></div>
+      <button class="stt-update__btn">Cancel</button>
+      <button class="stt-update__btn stt-update__btn--filled" disabled>Install</button>
+    </div>
+  </section>
+  <section class="stt-update" aria-label="Update not installed">
+    <div class="stt-update__handle"></div>
+    <div class="stt-update__hero stt-update__hero--error">
+      <div class="stt-update__status"><span class="stt-icon" aria-hidden="true">warning</span><span>Update not installed</span></div>
+      <div class="stt-update__version">0.1.7</div>
+      <div class="stt-update__line">The download failed. Check your connection and try again.</div>
+    </div>
+    <div class="stt-update__scroll">
+      <div class="stt-update__heading">What's new</div>
+      <div class="stt-update__cards">
+        <div class="stt-update__card"><span class="stt-place-glyph"><span class="stt-icon" style="font-size: 20px" aria-hidden="true">auto_awesome</span></span><div><div class="stt-update__card-title">New app icon</div><div class="stt-update__card-body">Alpine Route. The earlier icons stay in Settings → Appearance.</div></div></div>
+        <div class="stt-update__card"><span class="stt-place-glyph"><span class="stt-icon" style="font-size: 20px" aria-hidden="true">place</span></span><div><div class="stt-update__card-title">Saved places</div><div class="stt-update__card-body">Keep Home, Work and your own places. Tap one to plan a trip there.</div></div></div>
+        <div class="stt-update__card"><span class="stt-place-glyph"><span class="stt-icon" style="font-size: 20px" aria-hidden="true">directions_bus</span></span><div><div class="stt-update__card-title">Follow a ride</div><div class="stt-update__card-body">Pick a bus on the map and follow it. A strip and a notification keep you posted.</div></div></div>
+        <div class="stt-update__card"><span class="stt-place-glyph"><span class="stt-icon" style="font-size: 20px" aria-hidden="true">layers</span></span><div><div class="stt-update__card-title">Map types</div><div class="stt-update__card-body">Standard, detailed, aerial photos and topographic, from a new button on the map.</div></div></div>
+      </div>
+      <div class="stt-update__all"><span>All changes in this version</span><span class="stt-icon" aria-hidden="true">expand_more</span></div>
+    </div>
+    <div class="stt-update__footer">
+      <div class="stt-update__grow"></div>
+      <button class="stt-update__btn">Later</button>
+      <button class="stt-update__btn stt-update__btn--filled">Try again</button>
+    </div>
+  </section>
+</div>
+</body>
+</html>

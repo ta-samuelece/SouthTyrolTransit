@@ -1,0 +1,36 @@
+<!-- @dsCard group="Map" height=380 subtitle="Static web rendition" -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>ParkingForecastChart</title></head>
+<body>
+<div class="stt-fc">
+  <h3 class="stt-fc__title">Next hours</h3>
+  <div class="stt-col" style="gap: 2px;">
+    <span class="stt-fc__caption">Filling up: about 190 free by 13:00</span>
+    <span class="stt-fc__detail">Now 292 free. Tap a bar to see that half hour.</span>
+  </div>
+  <div class="stt-fc__chart" role="img" aria-label="How full the car park is from 09:00 to 13:30, rising after now">
+    <span class="stt-fc__full" aria-hidden="true">Full · 403</span>
+    <div class="stt-fc__bars">
+      <span class="stt-fc__bar stt-fc__bar--past" style="height: 30px"></span>
+      <span class="stt-fc__bar stt-fc__bar--past" style="height: 29px"></span>
+      <span class="stt-fc__bar stt-fc__bar--past" style="height: 32px"></span>
+      <span class="stt-fc__bar stt-fc__bar--past" style="height: 33px"></span>
+      <span class="stt-fc__bar stt-fc__bar--now stt-fc__bar--selected" style="height: 34px"></span>
+      <span class="stt-fc__slot"><span class="stt-fc__bar stt-fc__bar--fc" style="height: 51px"></span><i class="stt-fc__range" style="bottom: 44px; height: 12px"></i></span>
+      <span class="stt-fc__slot"><span class="stt-fc__bar stt-fc__bar--fc" style="height: 57px"></span><i class="stt-fc__range" style="bottom: 44px; height: 20px"></i></span>
+      <span class="stt-fc__slot"><span class="stt-fc__bar stt-fc__bar--fc" style="height: 61px"></span><i class="stt-fc__range" style="bottom: 46px; height: 22px"></i></span>
+      <span class="stt-fc__slot"><span class="stt-fc__bar stt-fc__bar--fc" style="height: 62px"></span><i class="stt-fc__range" style="bottom: 45px; height: 26px"></i></span>
+      <span class="stt-fc__slot"><span class="stt-fc__bar stt-fc__bar--fc" style="height: 63px"></span><i class="stt-fc__range" style="bottom: 46px; height: 26px"></i></span>
+      <span class="stt-fc__slot"><span class="stt-fc__bar stt-fc__bar--fc" style="height: 62px"></span><i class="stt-fc__range" style="bottom: 43px; height: 29px"></i></span>
+    </div>
+  </div>
+  <div class="stt-fc__ticks" aria-hidden="true"><span>09</span><span></span><span>10</span><span></span><span class="stt-fc__now">Now</span><span></span><span>11</span><span></span><span>12</span><span></span><span>13</span></div>
+  <div class="stt-row" style="gap: 16px;" aria-hidden="true">
+    <span class="stt-meta" style="display: inline-flex; align-items: center; gap: 6px;"><span class="stt-fc__swatch stt-fc__bar--past"></span>Earlier</span>
+    <span class="stt-meta" style="display: inline-flex; align-items: center; gap: 6px;"><span class="stt-fc__swatch stt-fc__bar--now"></span>Now</span>
+    <span class="stt-meta" style="display: inline-flex; align-items: center; gap: 6px;"><span class="stt-fc__swatch stt-fc__bar--fc"></span>Forecast, with its likely range</span>
+  </div>
+</div>
+</body>
+</html>

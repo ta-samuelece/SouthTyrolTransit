@@ -1,0 +1,48 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Cover</title>
+<style>
+  html, body { margin: 0; padding: 0; background: var(--surface); }
+  .cover { position: relative; width: 960px; height: 288px; overflow: hidden; background: var(--surface); font-family: var(--font-sans); }
+  .cover svg { position: absolute; inset: 0; }
+  .p { fill: var(--primary); }
+  .t { fill: var(--tertiary); }
+  .m-train { fill: var(--mode-train); }
+  .m-city { fill: var(--mode-city-bus); }
+  .tint { fill: var(--secondary-container); }
+  .hero { rx: var(--radius-hero); ry: var(--radius-hero); }
+  .group { rx: var(--radius-group); ry: var(--radius-group); }
+  .badge { rx: var(--radius-badge); ry: var(--radius-badge); }
+  .route { fill: none; stroke: var(--surface); stroke-width: 8; stroke-linecap: round; }
+  .stop { fill: var(--surface); }
+  .name { position: absolute; left: 40px; bottom: 64px; max-width: 440px; margin: 0; font-size: 64px; line-height: 0.95; font-weight: 600; letter-spacing: -1px; color: var(--on-surface); }
+  .tag { position: absolute; left: 40px; bottom: 32px; max-width: 440px; margin: 0; font-size: 14px; line-height: 20px; color: var(--on-surface-variant); }
+</style>
+</head>
+<body>
+<div class="cover">
+  <svg width="960" height="288" viewBox="0 0 960 288" aria-hidden="true">
+    <!--
+      blocks: primary slab 176x236 (radius-hero), tertiary band 260x112 (radius-group), mode-train 120x136 with
+              two cut corners (radius-badge), mode-city-bus 104x104 (radius-badge), secondary-container pill 176x48 (radius-full = half of 48)
+      arrangement: one tall slab bleeding off the top with satellites bleeding right and bottom, all right of x=480
+      pattern: literal motif - the app icon's route line with stops, cut out of the blocks in the ground colour
+               (the brand composes around a line between stops and its badges differ by cut corner vs round)
+      steps and radii: gaps space-16; corners radius-hero 28, radius-group 20, radius-badge 8; stops r = space-10
+    -->
+    <rect class="p hero" x="528" y="-28" width="176" height="236"/>
+    <rect class="t group" x="720" y="40" width="260" height="112"/>
+    <path class="m-train" d="M728 168 H840 V296 H720 V176 Z"/>
+    <rect class="m-city badge" x="856" y="168" width="104" height="104"/>
+    <rect class="tint" x="528" y="224" width="176" height="48" rx="24" ry="24"/>
+    <path class="route" d="M584 120 C 640 120, 650 64, 704 64 S 800 112, 900 96"/>
+    <circle class="stop" cx="584" cy="120" r="10"/>
+    <circle class="stop" cx="760" cy="90" r="10"/>
+    <circle class="stop" cx="900" cy="96" r="10"/>
+  </svg>
+  <h1 class="name">South Tyrol<br>Transit</h1>
+  <p class="tag">When it leaves, and whether that time is live.</p>
+</div>
+</body>
+</html>

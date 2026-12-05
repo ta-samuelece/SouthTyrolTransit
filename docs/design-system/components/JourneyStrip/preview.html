@@ -1,0 +1,33 @@
+<!-- @dsCard group="Trips" height=300 subtitle="Static web rendition" -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>JourneyStrip</title></head>
+<body>
+<div class="stt-col" style="gap: var(--space-8)">
+  <div class="stt-strip" role="button" aria-label="Bus 201 to Brixen/Bressanone. Get off at Klausen/Chiusa in 12 minutes, live">
+    <span class="stt-badge stt-badge--bus">201</span>
+    <span class="stt-strip__text">Get off at Klausen/Chiusa</span>
+    <span class="stt-strip__end"><span class="stt-strip__delay">+3</span><span class="stt-icon stt-strip__live" aria-hidden="true">podcasts</span><span class="stt-strip__count stt-strip__live">12 min</span></span>
+    <span class="stt-icon stt-strip__chevron" aria-hidden="true">chevron_right</span>
+  </div>
+  <div class="stt-strip" role="button" aria-label="Walk to Waltherplatz for bus 201, leaves in 6 minutes">
+    <span class="stt-strip__walk"><span class="stt-icon" aria-hidden="true">directions_walk</span></span>
+    <span class="stt-strip__text">Walk to Waltherplatz · 201</span>
+    <span class="stt-strip__end"><span class="stt-icon" aria-hidden="true">schedule</span><span class="stt-strip__count">6 min</span></span>
+    <span class="stt-icon stt-strip__chevron" aria-hidden="true">chevron_right</span>
+  </div>
+  <div class="stt-strip" role="button" aria-label="Bus 10A, last seen near Kardaun 2 minutes ago">
+    <span class="stt-badge stt-badge--stale">10A</span>
+    <span class="stt-strip__text">Last seen near Kardaun</span>
+    <span class="stt-strip__end"><span class="stt-icon" aria-hidden="true">history</span>2 min ago</span>
+    <span class="stt-icon stt-strip__chevron" aria-hidden="true">chevron_right</span>
+  </div>
+  <div class="stt-strip stt-strip--error" role="button" aria-label="Bus 201 at 14:20 is cancelled. Find another way">
+    <span class="stt-icon" aria-hidden="true" style="font-size: 24px">error</span>
+    <span class="stt-strip__text">Bus 201 at 14:20 is cancelled.</span>
+    <span class="stt-strip__end">Find another way</span>
+    <span class="stt-icon stt-strip__chevron" aria-hidden="true">chevron_right</span>
+  </div>
+</div>
+</body>
+</html>

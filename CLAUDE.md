@@ -230,8 +230,11 @@ EFA uses different stop ids from GTFS. Changing `GtfsFiles.stationKey`, `GtfsFil
 - `tools/release.py` publishes a release (plain Python 3); `tools/generate_icons.py` regenerates launcher
   icons from `icons/` (needs Pillow and numpy, and is only one of five steps - see
   [app icons](docs/ai/notes/app-icons-and-package-name.md)).
-- `docs/` - human documentation, screenshots, `docs/fixtures/` (captured real API payloads the tests
-  use) and `docs/release-notes/` (one file per published version, read by the Release workflow).
+- `docs/` - human documentation, screenshots, `docs/design-system/` (the living UI design system:
+  tokens, principles, and component specs — follow it on all UI work and update it in the same
+  session when UI patterns change; see the `design-system` skill), `docs/fixtures/` (captured real
+  API payloads the tests use) and `docs/release-notes/` (one file per published version, read by
+  the Release workflow).
 - `.github/workflows/` - `ci.yml` (tests and lint, a required check) and `release.yml` (publishes a
   release after the owner's approval).
 - `docs/ai/` - the AI knowledge base, an OKF v0.2 bundle (see "AI workspace" below).

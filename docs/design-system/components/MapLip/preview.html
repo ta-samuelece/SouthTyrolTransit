@@ -1,0 +1,51 @@
+<!-- @dsCard group="Trips" height=472 subtitle="Static web rendition" -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>MapLip</title></head>
+<body>
+<div class="stt-row" style="align-items: flex-start; gap: var(--space-16)">
+  <div class="stt-maplip" aria-label="Closed: the map as a strip">
+    <div class="stt-maplip__map" aria-hidden="true">
+      <svg viewBox="0 0 320 186" preserveAspectRatio="xMidYMid slice">
+        <path d="M-10 150 C 60 120, 90 160, 150 110 S 250 60, 330 80" fill="none" stroke-width="10" style="stroke: var(--surface)"/>
+        <path d="M40 -10 L 90 200" fill="none" stroke-width="6" style="stroke: var(--surface)"/>
+        <path d="M200 -10 C 210 60, 260 120, 250 200" fill="none" stroke-width="6" style="stroke: var(--surface)"/>
+        <path d="M20 170 C 80 150, 120 140, 170 120" fill="none" stroke-width="5" stroke-linecap="round" style="stroke: var(--mode-bus); opacity: var(--opacity-passed)"/>
+        <path d="M170 120 C 220 100, 260 90, 310 100" fill="none" stroke-width="5" stroke-linecap="round" style="stroke: var(--mode-bus)"/>
+        <circle cx="20" cy="170" r="5" stroke-width="3" style="fill: var(--surface); stroke: var(--mode-bus); opacity: var(--opacity-passed)"/>
+        <circle cx="240" cy="96" r="5" stroke-width="3" style="fill: var(--surface); stroke: var(--mode-bus)"/>
+        <circle cx="310" cy="100" r="5" stroke-width="3" style="fill: var(--surface); stroke: var(--mode-bus)"/>
+        <circle cx="170" cy="120" r="13" stroke-width="2" style="fill: var(--mode-bus); stroke: var(--on-mobility)"/>
+      </svg>
+      <span class="stt-maplip__credit">© OpenStreetMap</span>
+    </div>
+    <div class="stt-maplip__bar">
+      <button class="stt-maplip__btn" aria-label="Back"><span class="stt-icon" aria-hidden="true">arrow_back</span></button>
+      <span class="stt-maplip__title"></span>
+      <span class="stt-fresh stt-fresh--live"><span class="stt-icon" aria-hidden="true">podcasts</span>Live · 16 s</span>
+    </div>
+    <div class="stt-maplip__sheet">
+      <div class="stt-maplip__handle" role="button" aria-label="Open the map"></div>
+      <div class="stt-row" style="gap: var(--space-12); flex-wrap: nowrap">
+        <span class="stt-badge stt-badge--bus"><span class="stt-icon" aria-hidden="true">directions_bus</span>211</span>
+        <span style="font: 400 22px/28px var(--font-sans)">Klausen/Chiusa</span>
+      </div>
+    </div>
+  </div>
+  <div class="stt-maplip stt-maplip--covered" aria-label="Covered: the list has scrolled">
+    <div class="stt-maplip__map" aria-hidden="true"></div>
+    <div class="stt-maplip__bar">
+      <button class="stt-maplip__btn" aria-label="Back"><span class="stt-icon" aria-hidden="true">arrow_back</span></button>
+      <span class="stt-maplip__title"><span class="stt-badge stt-badge--bus" style="margin-right: var(--space-8)"><span class="stt-icon" aria-hidden="true">directions_bus</span>211</span>Klausen/Chiusa</span>
+      <span class="stt-fresh stt-fresh--live"><span class="stt-icon" aria-hidden="true">podcasts</span>Live · 16 s</span>
+    </div>
+    <div class="stt-maplip__sheet">
+      <div class="stt-maplip__handle" aria-hidden="true"></div>
+      <div class="stt-tl-row"><div class="stt-tl-time" style="padding-left:0">14:11</div><div class="stt-tl-main"><span class="stt-tl-name">Blumau/Prato all'Isarco</span></div></div>
+      <div class="stt-tl-row"><div class="stt-tl-time" style="padding-left:0">14:18</div><div class="stt-tl-main"><span class="stt-tl-name">Atzwang/Campodazzo</span></div></div>
+      <div class="stt-tl-row"><div class="stt-tl-time" style="padding-left:0">14:26</div><div class="stt-tl-main"><span class="stt-tl-name">Waidbruck/Ponte Gardena</span></div></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -117,7 +117,8 @@ fun SavedScreen(navigator: Navigator, viewModel: SavedViewModel = hiltViewModel(
         val stops = items.filter { it.kind == SavedKind.STOP }
         val lines = items.filter { it.kind == SavedKind.LINE }
         val journeys = items.filter { it.kind == SavedKind.JOURNEY }
-        LazyColumn(Modifier.padding(padding).fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp)) {
+        val bottomBarPadding = org.southtyrol.transit.ui.LocalBottomBarPadding.current
+        LazyColumn(Modifier.padding(padding).fillMaxSize(), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp + bottomBarPadding)) {
             item {
                 // Saved stops and lines drive the "My stops and lines" alert filter and notifications.
                 androidx.compose.foundation.layout.FlexBox(Modifier.padding(vertical = 8.dp), config = { wrap(androidx.compose.foundation.layout.FlexWrap.Wrap); columnGap(8.dp) }) {

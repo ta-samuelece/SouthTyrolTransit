@@ -122,6 +122,7 @@ class MainActivity : AppCompatActivity() {
                     // was set up there a moment ago.
                     if (settings.onboardingDone) TransitApp(
                         startTab = settings.startTab,
+                        floatingNavBar = settings.floatingNavBar,
                         openStop = openStop.value, onStopOpened = { openStop.value = null },
                         openFollow = openFollow.value, onFollowOpened = { openFollow.value = false },
                         checkTimetable = start.onboardingDone,

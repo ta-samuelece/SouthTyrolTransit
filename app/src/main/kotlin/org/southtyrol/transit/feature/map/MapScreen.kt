@@ -489,7 +489,8 @@ fun MapScreen(navigator: Navigator, viewModel: MapViewModel = hiltViewModel(), s
         MapContent(stops = stopMarkers, clusterStops = false, vehicles = vehicleMarkers, pois = poiMarkers)
     }
 
-    Scaffold(snackbarHost = { SnackbarHost(snackbar) }, contentWindowInsets = WindowInsets(0)) { padding ->
+    val bottomBarPadding = org.southtyrol.transit.ui.LocalBottomBarPadding.current
+    Scaffold(snackbarHost = { SnackbarHost(snackbar, Modifier.padding(bottom = bottomBarPadding)) }, contentWindowInsets = WindowInsets(0)) { padding ->
         // The map is intentionally edge-to-edge; overlays handle their own insets.
         // Where the search bar's app mark is while its menu is open (root coordinates), else null.
         var searchMenu by remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
@@ -501,7 +502,7 @@ fun MapScreen(navigator: Navigator, viewModel: MapViewModel = hiltViewModel(), s
                 // With the search bar at the bottom the map credit goes in the top column, under the live
                 // pill; otherwise it takes the bottom corner away from the locate button.
                 attributionAlignment = if (locate == LocateButtonPosition.BOTTOM_START) Alignment.BottomEnd else Alignment.BottomStart,
-                attributionPadding = androidx.compose.foundation.layout.PaddingValues(8.dp),
+                attributionPadding = androidx.compose.foundation.layout.PaddingValues(start = 8.dp, top = 8.dp, end = 8.dp, bottom = 8.dp + bottomBarPadding),
                 attribution = !barAtBottom,
                 // The map runs under the status bar: keep the compass below it, and below the search bar
                 // (12 dp margin, 56 dp bar, 8 dp gap) when the bar is at the top.
@@ -533,7 +534,7 @@ fun MapScreen(navigator: Navigator, viewModel: MapViewModel = hiltViewModel(), s
                 modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(
                     start = if (locate == LocateButtonPosition.BOTTOM_START) 88.dp else 16.dp,
                     end = if (locate == LocateButtonPosition.BOTTOM_END) 88.dp else 16.dp,
-                    bottom = 16.dp,
+                    bottom = 16.dp + bottomBarPadding,
                 ),
             )
 
@@ -547,7 +548,7 @@ fun MapScreen(navigator: Navigator, viewModel: MapViewModel = hiltViewModel(), s
                     modifier = Modifier
                         .align(if (locate == LocateButtonPosition.BOTTOM_START) Alignment.BottomStart else Alignment.BottomEnd)
                         .navigationBarsPadding()
-                        .padding(horizontal = 16.dp, vertical = if (stacked) 84.dp else 16.dp),
+                        .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = (if (stacked) 84.dp else 16.dp) + bottomBarPadding),
                 )
             }
 
@@ -568,7 +569,8 @@ fun MapScreen(navigator: Navigator, viewModel: MapViewModel = hiltViewModel(), s
                         .align(
                             if (locate == LocateButtonPosition.BOTTOM_START) Alignment.BottomStart else Alignment.BottomEnd,
                         )
-                        .navigationBarsPadding(),
+                        .navigationBarsPadding()
+                        .padding(bottom = bottomBarPadding),
                 )
             }
 

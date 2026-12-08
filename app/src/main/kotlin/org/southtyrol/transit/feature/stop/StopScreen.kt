@@ -156,7 +156,8 @@ fun StopContent(viewModel: StopViewModel, navigator: Navigator, modifier: Modifi
         onRefresh = { scope.launch { refreshing = true; viewModel.refresh(force = true); refreshing = false } },
         modifier = Modifier.fillMaxSize(),
     ) {
-        LazyColumn(state = listState, contentPadding = PaddingValues(bottom = 24.dp), modifier = Modifier.fillMaxSize()) {
+        val bottomBarPadding = org.southtyrol.transit.ui.LocalBottomBarPadding.current
+        LazyColumn(state = listState, contentPadding = PaddingValues(bottom = 24.dp + bottomBarPadding), modifier = Modifier.fillMaxSize()) {
             item(key = "name") {
                 // The stop's name heads the sheet, with its code under it and the favourite star at its end.
                 Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {

@@ -64,7 +64,7 @@ Roboto (the Android system face) on the Material 3 baseline scale, plus four tim
 - **The run before you board** is drawn on a dashed rail (6px dashes, 5px gaps), like the map's approach line; from the boarding stop on the rail is solid. Earlier stops the vehicle has passed are dimmed the same way.
 - **The vehicle on a stop timeline** is a 24px circle in the line colour with the white mode icon (85% when estimated from the times). On the collapsed "earlier stops" row an estimated or no longer current position is `status-stale` grey with the `history` icon, as on the map.
 - **Distance along a run** is only "Next stop in 1.2 km", a note under the next stop, and only from a fresh GPS position: an estimate or a stale fix would claim a precision the app does not have. There is no progress bar and no "travelled · to go" line.
-- No shadows, except on what floats over content: the place card menu's pills (3dp) and the vehicle on a stop timeline (2dp). Everything else is separated by tone, not elevation.
+- No shadows, except on what floats over content: the place card menu's pills (3dp), the optional floating navigation pill (3dp), and the vehicle on a stop timeline (2dp). Everything else is separated by tone, not elevation.
 
 ## Components
 
@@ -83,6 +83,7 @@ Roboto (the Android system face) on the Material 3 baseline scale, plus four tim
 - Saved places on the Plan screen: `PlaceCard`, one height for all, in a row that scrolls sideways edge to edge so the next card peeks out; `Add place` ends the row. Elsewhere a saved place leads its list row with the same round `PlaceGlyph`.
 - The stops of a ride, in a plan's leg cards and the trip screen: `StopTimeline`.
 - A journey or a single ride being followed, minimised on every other screen: `JourneyStrip`, under the navigation bar.
+- An optional compact floating navigation bar pill (`Floating navigation bar` in Settings → Appearance, off by default): `surface-container-high` pill (`radius-full`, 1px `outline-variant` hairline at 45% opacity, 3dp shadow), `64px` tall, spanning the screen width with `space-16` side margins (matching the map's bottom search bar and locate button combined) and hovering `12px` above the gesture bar or above `JourneyStrip`. All three tab labels remain visible at all times, with a `secondary-container` pill wrapping the active item's filled icon and `label-medium` SemiBold label. Wide screens keep the adaptive navigation rail.
 - Empty and error states: `MessageState` / `ErrorState`; transient conditions: `StatusBanner`.
 - The top of Plan: `TopLip`, a `secondary-container` band with the title between the routing options (left) and Settings (right), the page below it as a `surface` sheet with `radius-hero` top corners. The title steps from "South Tyrol Transit" to "Where to?" as the view opens, and the routing options open inside the lip at their full height, pushing the sheet down; a touch or scroll on the sheet, or Back, closes it.
 - The top of Alerts: `TopLip` again, with a fixed title, search on the left and Settings on the right. `AlertDashboard` stays in the lip: your saved lines and stops as toggle cards with counts, only for kinds with something saved, slimming to one line while the list scrolls. Search opens at the bottom of the lip and filters the list without closing.

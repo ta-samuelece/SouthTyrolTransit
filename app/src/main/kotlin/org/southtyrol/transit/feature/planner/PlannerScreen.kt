@@ -201,10 +201,11 @@ fun PlannerScreen(navigator: Navigator, viewModel: PlannerViewModel = hiltViewMo
         introDone -> stringResource(R.string.planner_headline) to 1
         else -> stringResource(R.string.app_name) to 0
     }
+    val bottomBarPadding = org.southtyrol.transit.ui.LocalBottomBarPadding.current
     Scaffold(
         // The lip reaches under the status bar itself.
         contentWindowInsets = ScaffoldDefaults.contentWindowInsets.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
-        snackbarHost = { SnackbarHost(snackbar) },
+        snackbarHost = { SnackbarHost(snackbar, Modifier.padding(bottom = bottomBarPadding)) },
     ) { padding ->
         TopLip(
             title = title, titleLevel = titleLevel,
@@ -227,7 +228,7 @@ fun PlannerScreen(navigator: Navigator, viewModel: PlannerViewModel = hiltViewMo
             modifier = Modifier.padding(padding),
         ) {
             LazyColumn(
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 24.dp),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 24.dp + bottomBarPadding),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier.fillMaxWidth(),
             ) {

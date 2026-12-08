@@ -240,8 +240,9 @@ fun TripScreen(navigator: Navigator, tripId: String, serviceDate: String, liveRe
     val ready = (state as? TripLoad.Ready)?.detail
     // The call picked on a stop's board, marked when following starts here.
     val marked = ready?.let { RideFollow.callAt(it.stops, fromStation, java.time.Instant.ofEpochSecond(fromTime)) }
+    val bottomBarPadding = org.southtyrol.transit.ui.LocalBottomBarPadding.current
     Scaffold(
-        snackbarHost = { androidx.compose.material3.SnackbarHost(snackbar) },
+        snackbarHost = { androidx.compose.material3.SnackbarHost(snackbar, Modifier.padding(bottom = if (followed == null) bottomBarPadding else 0.dp)) },
         floatingActionButton = {
             if (ready != null && followed == null && ready.canFollow(headerNow)) androidx.compose.material3.ExtendedFloatingActionButton(
                 onClick = { follower.request(ready.rideSession(liveRef, marked)) },
@@ -249,13 +250,14 @@ fun TripScreen(navigator: Navigator, tripId: String, serviceDate: String, liveRe
                 text = { Text(stringResource(R.string.ride_follow)) },
                 containerColor = MaterialTheme.colorScheme.secondaryContainer,
                 contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                modifier = Modifier.padding(bottom = bottomBarPadding),
             )
         },
         bottomBar = {
             if (followed != null) Surface(color = MaterialTheme.colorScheme.surface) {
                 androidx.compose.material3.OutlinedButton(
                     onClick = follower.stop,
-                    modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp).heightIn(min = 48.dp),
+                    modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 12.dp + bottomBarPadding).heightIn(min = 48.dp),
                 ) {
                     Icon(Icons.Rounded.Close, contentDescription = null, modifier = Modifier.size(androidx.compose.material3.ButtonDefaults.IconSize))
                     Spacer(Modifier.width(androidx.compose.material3.ButtonDefaults.IconSpacing))
@@ -368,7 +370,8 @@ private fun TripContent(
         end = { FreshnessIndicator(detail.freshness, detail.observedAt, now, compact = true) },
     ) {
     // Room below the last stop for the Follow button, which floats over the list.
-    val bottom = if (following == null && detail.canFollow(now)) 88.dp else 16.dp
+    val extraBottom = if (following == null) org.southtyrol.transit.ui.LocalBottomBarPadding.current else 0.dp
+    val bottom = (if (following == null && detail.canFollow(now)) 88.dp else 16.dp) + extraBottom
     Column(Modifier.fillMaxSize()) {
     // Notices for this run sit in one collapsed card above the timeline, which stays visible while the
     // list scrolls to the next stop; expanding it reveals every notice in full.

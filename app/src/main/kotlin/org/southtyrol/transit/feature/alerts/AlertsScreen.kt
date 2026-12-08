@@ -312,9 +312,10 @@ fun AlertsScreen(navigator: Navigator, viewModel: AlertsViewModel = hiltViewMode
                 val comingUp = shown.filter { it.upcoming(now) }
                 val showAll = { filter = AlertFilter.ALL }
                 // Alerts form grouped lists (2 dp apart); the heading and section labels keep their own spacing.
+                val bottomBarPadding = org.southtyrol.transit.ui.LocalBottomBarPadding.current
                 LazyColumn(
                     state = listState,
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 24.dp),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 24.dp + bottomBarPadding),
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
                     item(key = "heading") {

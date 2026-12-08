@@ -168,7 +168,8 @@ private fun FollowContent(session: FollowSession, view: FollowView, navigator: N
         // The second clock ticks only here and in the step's countdown, not for the whole screen.
         end = { FreshnessIndicator(view.freshness, view.updatedAt, rememberNow(1_000), compact = true) },
     ) {
-        LazyColumn(state = listState, contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        val bottomBarPadding = org.southtyrol.transit.ui.LocalBottomBarPadding.current
+        LazyColumn(state = listState, contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 16.dp + bottomBarPadding), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             view.offPlan?.let { off ->
                 item {
                     StatusBanner(

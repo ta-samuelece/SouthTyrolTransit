@@ -61,6 +61,8 @@ data class UserSettings(
     val dynamicColor: Boolean = false,
     /** Pure black backgrounds in dark mode (saves power on OLED screens). */
     val amoledDark: Boolean = false,
+    /** Show the compact bottom navigation bar as a floating pill instead of a docked bar. */
+    val floatingNavBar: Boolean = false,
     val alertNotifications: Boolean = false,
     val mobilityLayers: Set<MobilityKind> = setOf(MobilityKind.PARKING),
     val walkingSpeed: WalkingSpeed = WalkingSpeed.NORMAL,
@@ -110,6 +112,7 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
         val theme = stringPreferencesKey("theme")
         val dynamic = booleanPreferencesKey("dynamic")
         val amoled = booleanPreferencesKey("amoledDark")
+        val floatingNavBar = booleanPreferencesKey("floatingNavBar")
         val alerts = booleanPreferencesKey("alertNotifications")
         val layers = stringPreferencesKey("mobilityLayers")
         val walking = stringPreferencesKey("walkingSpeed")
@@ -140,6 +143,7 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
                 theme = p[Keys.theme]?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() } ?: ThemeMode.SYSTEM,
                 dynamicColor = p[Keys.dynamic] ?: false,
                 amoledDark = p[Keys.amoled] ?: false,
+                floatingNavBar = p[Keys.floatingNavBar] ?: false,
                 alertNotifications = p[Keys.alerts] ?: false,
                 mobilityLayers = p[Keys.layers]?.split(',')?.mapNotNull { runCatching { MobilityKind.valueOf(it) }.getOrNull() }?.toSet() ?: setOf(MobilityKind.PARKING),
                 walkingSpeed = p[Keys.walking]?.let { runCatching { WalkingSpeed.valueOf(it) }.getOrNull() } ?: WalkingSpeed.NORMAL,
@@ -169,6 +173,7 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
     suspend fun setTheme(value: ThemeMode) { store.edit { it[Keys.theme] = value.name } }
     suspend fun setDynamicColor(value: Boolean) { store.edit { it[Keys.dynamic] = value } }
     suspend fun setAmoledDark(value: Boolean) { store.edit { it[Keys.amoled] = value } }
+    suspend fun setFloatingNavBar(value: Boolean) { store.edit { it[Keys.floatingNavBar] = value } }
     suspend fun setAlertNotifications(value: Boolean) { store.edit { it[Keys.alerts] = value } }
     suspend fun setMobilityLayers(value: Set<MobilityKind>) { store.edit { it[Keys.layers] = value.joinToString(",") { k -> k.name } } }
     suspend fun setWalkingSpeed(value: WalkingSpeed) { store.edit { it[Keys.walking] = value.name } }

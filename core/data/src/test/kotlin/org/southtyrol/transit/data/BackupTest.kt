@@ -23,8 +23,10 @@ class BackupTest {
 
     @Test fun restoreKeepsSetUpWorkAndDropsDeviceHistory() = runBlocking {
         val settings = settings()
+        assertFalse(settings.current().floatingNavBar)
         settings.setTheme(ThemeMode.DARK)
         settings.setAmoledDark(true)
+        settings.setFloatingNavBar(true)
         settings.setAppIcon("NIGHT_ROUTE")
         settings.setAlertNotifications(true)
         settings.setSkippedUpdate("0.2.0")
@@ -40,6 +42,7 @@ class BackupTest {
         val s = settings.current()
         assertEquals(ThemeMode.DARK, s.theme)
         assertTrue(s.amoledDark)
+        assertTrue(s.floatingNavBar)
         assertEquals("NIGHT_ROUTE", s.appIcon)
         assertEquals(MapBase.AERIAL, s.mapBase)
         // The notification permission is not restored, so notices start off.

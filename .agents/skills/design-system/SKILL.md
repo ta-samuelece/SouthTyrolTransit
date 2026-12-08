@@ -49,8 +49,8 @@ layout, or visual rules in `core/designsystem/` or `app/`:
    `fileKey`: `VhY6ka9QgpGkxH8j3PweRT`) in the same session:
    - Load the `figma-use` and `figma-generate-library` skills first, call `create_session`, and
      update the matching variables, text styles, Foundations swatches, or components on the
-     appropriate page (`Cover & Foundations`, `Core Components`, or `Trips, Map & Feedback`)—keeping
-     within the Starter plan's 3-page and 1-mode limits.
+     appropriate page (`Cover & Foundations` or `Components`; `Mockups` holds design proposals and
+     screen explorations)—keeping within the Starter plan's 3-page and 1-mode limits.
    - Verify visual changes with a screenshot after editing.
    - If the Figma MCP server is unavailable in the current session, do not block the code change,
      but explicitly tell the user that the Figma sync is still pending.
@@ -63,9 +63,11 @@ layout, or visual rules in `core/designsystem/` or `app/`:
 ## 3. Visual review & Figma library
 
 - **Figma design system file**: `https://www.figma.com/design/VhY6ka9QgpGkxH8j3PweRT`
-  (`fileKey`: `VhY6ka9QgpGkxH8j3PweRT` — 3 pages: `Cover & Foundations`, `Core Components`,
-  `Trips, Map & Feedback`; 105 local variables across `Color`, `Spacing`, `Radius`, `Size`, 21
-  Roboto text styles, and all 27 components/sets matching `docs/design-system/`).
+  (`fileKey`: `VhY6ka9QgpGkxH8j3PweRT` — 3 pages: `Cover & Foundations`, `Components` [merging the
+  former `Core Components` and `Trips, Map & Feedback` boards], and `Mockups` for design proposals
+  and screen explorations; 105 local variables across `Color`, `Spacing`, `Radius`, `Size`, 21
+  Roboto text styles, and all 27 components/sets matching `docs/design-system/` plus proposal
+  components on `Mockups`).
   - **Figma → Compose**: when the user references a Figma frame or design, load
     `figma-design-to-code` and map it onto `docs/design-system/` tokens and `core/designsystem/`.
   - **Repo → Figma**: every change to `docs/design-system/` must also be synced to

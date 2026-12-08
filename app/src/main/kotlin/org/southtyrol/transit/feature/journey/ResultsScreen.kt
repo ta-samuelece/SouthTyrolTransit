@@ -134,7 +134,8 @@ fun ResultsScreen(navigator: Navigator, viewModel: ResultsViewModel = hiltViewMo
 @Composable
 private fun ResultsList(state: ResultsState, viewModel: ResultsViewModel, modifier: Modifier, onOpen: (Journey) -> Unit) {
     val now = rememberNow()
-    LazyColumn(modifier, contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    val bottomBarPadding = org.southtyrol.transit.ui.LocalBottomBarPadding.current
+    LazyColumn(modifier, contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 16.dp + bottomBarPadding), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             // One order at a time, chosen from a sheet: the four labels never fit side by side.
             org.southtyrol.transit.feature.common.ChoiceButton(

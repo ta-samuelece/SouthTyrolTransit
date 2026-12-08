@@ -150,7 +150,8 @@ fun LinesScreen(navigator: Navigator, viewModel: LinesViewModel = hiltViewModel(
             )
         },
     ) { padding ->
-        LazyColumn(Modifier.padding(padding), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        val bottomBarPadding = org.southtyrol.transit.ui.LocalBottomBarPadding.current
+        LazyColumn(Modifier.padding(padding), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp + bottomBarPadding), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             item {
                 val field = rememberQueryFieldState(state.query, viewModel::query)
                 OutlinedTextField(
@@ -310,7 +311,8 @@ fun LineScreen(navigator: Navigator, key: String) {
                     }
                     val camera = remember(variant, state.selected) { CameraRequest.Fit(variant?.shape.orEmpty(), key = state.selected) }
                     org.southtyrol.transit.feature.common.ExpandableMapPage(mapState, hasMap, mapContent, camera) { listModifier ->
-                    LazyColumn(listModifier, state = listState, contentPadding = PaddingValues(bottom = 24.dp)) {
+                    val bottomBarPadding = org.southtyrol.transit.ui.LocalBottomBarPadding.current
+                    LazyColumn(listModifier, state = listState, contentPadding = PaddingValues(bottom = 24.dp + bottomBarPadding)) {
                         if (state.variants.size > 1) item {
                             Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 state.variants.forEachIndexed { index, v ->

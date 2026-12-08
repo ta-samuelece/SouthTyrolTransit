@@ -73,7 +73,8 @@ fun LicensesScreen(navigator: Navigator) {
             TransitLoading(contained = true, modifier = Modifier.padding(padding))
             return@Scaffold
         }
-        LazyColumn(Modifier.padding(padding).fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
+        val bottomBarPadding = org.southtyrol.transit.ui.LocalBottomBarPadding.current
+        LazyColumn(Modifier.padding(padding).fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp + bottomBarPadding)) {
             item {
                 Text(
                     stringResource(R.string.licenses_intro, list.size),

@@ -136,6 +136,7 @@ class SettingsViewModel @Inject constructor(
     fun theme(value: ThemeMode) = viewModelScope.launch { settings.setTheme(value) }
     fun dynamic(value: Boolean) = viewModelScope.launch { settings.setDynamicColor(value) }
     fun amoled(value: Boolean) = viewModelScope.launch { settings.setAmoledDark(value) }
+    fun floatingNavBar(value: Boolean) = viewModelScope.launch { settings.setFloatingNavBar(value) }
     /**
      * Switches the launcher icon, then mirrors it into the settings so the phone's backup carries it. In
      * the ViewModel's scope, so closing the sheet right after a pick cannot cancel the switch.
@@ -176,7 +177,8 @@ private fun SubScreen(title: String, navigator: Navigator, showBack: Boolean = t
             )
         },
     ) { padding ->
-        LazyColumn(Modifier.padding(padding), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp), content = content)
+        val extraBottom = org.southtyrol.transit.ui.LocalBottomBarPadding.current
+        LazyColumn(Modifier.padding(padding), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp + extraBottom), content = content)
     }
 }
 
@@ -271,6 +273,13 @@ fun SettingsScreen(navigator: Navigator, viewModel: SettingsViewModel = hiltView
                 if (prefs.theme != ThemeMode.LIGHT) item { SwitchRow(stringResource(R.string.settings_amoled_dark), stringResource(R.string.settings_amoled_dark_hint), prefs.amoledDark) { viewModel.amoled(it) } }
                 // Until the package manager has answered, the stored choice stands in for the enabled icon.
                 item { AppIconRow(icon ?: org.southtyrol.transit.ui.AppIcon.entries.firstOrNull { it.name == prefs.appIcon } ?: org.southtyrol.transit.ui.AppIcon.DEFAULT) { choice = CHOICE_ICON } }
+                item {
+                    SwitchRow(
+                        stringResource(R.string.settings_floating_nav_bar),
+                        stringResource(R.string.settings_floating_nav_bar_hint),
+                        prefs.floatingNavBar,
+                    ) { viewModel.floatingNavBar(it) }
+                }
             }
         }
 

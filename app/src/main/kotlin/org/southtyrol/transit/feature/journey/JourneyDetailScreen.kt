@@ -134,6 +134,7 @@ fun JourneyDetailScreen(navigator: Navigator, viewModel: JourneyDetailViewModel 
     val found = (state as? DetailState.Found)?.journey
     val headerNow = rememberNow()
     var showStart by rememberSaveable { mutableStateOf(false) }
+    val bottomBarPadding = org.southtyrol.transit.ui.LocalBottomBarPadding.current
     Scaffold(
         // The map lip reaches under the status bar itself.
         contentWindowInsets = ScaffoldDefaults.contentWindowInsets.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
@@ -146,6 +147,7 @@ fun JourneyDetailScreen(navigator: Navigator, viewModel: JourneyDetailViewModel 
                     onClick = { if (following) navigator.follow() else showStart = true },
                     icon = { Icon(Icons.Rounded.Navigation, contentDescription = null) },
                     text = { Text(stringResource(if (following) R.string.follow_following else R.string.follow_start)) },
+                    modifier = Modifier.padding(bottom = bottomBarPadding),
                 )
             }
         },
@@ -153,7 +155,7 @@ fun JourneyDetailScreen(navigator: Navigator, viewModel: JourneyDetailViewModel 
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (val s = state) {
                 // Room below the list for the Start button.
-                is DetailState.Found -> JourneyDetailContent(s.journey, navigator, Modifier.fillMaxSize(), onBack = navigator::back, bottomPadding = 88.dp, withBike = viewModel.withBike)
+                is DetailState.Found -> JourneyDetailContent(s.journey, navigator, Modifier.fillMaxSize(), onBack = navigator::back, bottomPadding = 88.dp + bottomBarPadding, withBike = viewModel.withBike)
                 else -> NoMapLip(onBack = navigator::back) {
                     when (s) {
                         DetailState.Missing -> MessageState(stringResource(R.string.journey_missing), stringResource(R.string.journey_missing_hint), action = stringResource(R.string.action_back), onAction = navigator::back)

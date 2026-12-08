@@ -1,9 +1,15 @@
 package org.southtyrol.transit
 
 import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -231,5 +237,25 @@ class UiComponentsTest {
         }
         compose.onNodeWithText("Summary").assertIsDisplayed()
         compose.onNodeWithText("Skip").assertDoesNotExist()
+    }
+
+    @Test fun floatingNavPillShowsAllLabelsAndSwitchesTabs() {
+        var selected = org.southtyrol.transit.ui.TopLevel.PLAN
+        compose.setContent {
+            TransitTheme(dynamicColor = false) {
+                var tab by remember { mutableStateOf(selected) }
+                org.southtyrol.transit.ui.FloatingNavPill(selected = tab, onSelect = { tab = it; selected = it })
+            }
+        }
+        compose.onNodeWithText("Plan").assertIsDisplayed().assertIsSelected()
+        compose.onNodeWithText("Map").assertIsDisplayed().assertIsNotSelected()
+        compose.onNodeWithText("Alerts").assertIsDisplayed().assertIsNotSelected()
+
+        compose.onNodeWithText("Map").performClick()
+        compose.waitForIdle()
+        assertEquals(org.southtyrol.transit.ui.TopLevel.MAP, selected)
+        compose.onNodeWithText("Plan").assertIsDisplayed().assertIsNotSelected()
+        compose.onNodeWithText("Map").assertIsDisplayed().assertIsSelected()
+        compose.onNodeWithText("Alerts").assertIsDisplayed().assertIsNotSelected()
     }
 }

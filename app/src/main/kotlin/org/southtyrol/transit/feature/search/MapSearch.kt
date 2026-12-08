@@ -270,7 +270,8 @@ fun MapSearchView(viewModel: MapSearchViewModel, navigator: Navigator, modifier:
                 ),
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).focusRequester(focus),
             )
-            LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            val bottomBarPadding = org.southtyrol.transit.ui.LocalBottomBarPadding.current
+            LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp + bottomBarPadding), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 // All lines are in the menu behind the app mark in the search bar, not repeated here.
                 if (search.query.isNotBlank()) results(search, onStop, onLine)
                 else suggestions(saved, history, nearby, onStop, onLine, viewModel::clearHistory, requestPermission, viewModel::locate)

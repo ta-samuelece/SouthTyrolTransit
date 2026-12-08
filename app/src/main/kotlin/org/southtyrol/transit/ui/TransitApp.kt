@@ -18,11 +18,24 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.ui.Modifier
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.CapturedAnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldDefaults
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Alignment
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import org.southtyrol.transit.feature.follow.FollowViewModel
 import org.southtyrol.transit.feature.follow.JourneyStrip
@@ -160,6 +173,7 @@ private fun AnimatedContentTransitionScope<NavBackStackEntry>.isTabSwitch() =
 @Composable
 fun TransitApp(
     startTab: StartTab = StartTab.PLAN,
+    floatingNavBar: Boolean = false,
     openStop: Pair<String, String>? = null,
     onStopOpened: () -> Unit = {},
     openFollow: Boolean = false,
@@ -197,7 +211,13 @@ fun TransitApp(
     val reduced = LocalReducedMotion.current
     val suite = rememberNavigationSuiteScaffoldState()
     val hideBar = navigator.searchOpen && entry?.destination?.hasRoute(MapRoute::class) == true
-    LaunchedEffect(hideBar, reduced) {
+    val defaultSuiteType = NavigationSuiteScaffoldDefaults.navigationSuiteType(currentWindowAdaptiveInfo())
+    val isBottomBar = defaultSuiteType == NavigationSuiteType.ShortNavigationBarCompact ||
+        defaultSuiteType == NavigationSuiteType.ShortNavigationBarMedium ||
+        defaultSuiteType == NavigationSuiteType.NavigationBar
+    val useFloating = floatingNavBar && isBottomBar
+    LaunchedEffect(hideBar, reduced, useFloating) {
+        if (useFloating) return@LaunchedEffect
         when {
             reduced -> suite.snapTo(if (hideBar) NavigationSuiteScaffoldValue.Hidden else NavigationSuiteScaffoldValue.Visible)
             hideBar -> suite.hide()
@@ -249,12 +269,18 @@ fun TransitApp(
     }
     val showStrip = followed != null && !hideBar && !onOwnScreen
     val stripColor = if (followed is RideSession) rideStripColor(rideView) else journeyStripColor(followView)
+    val navBarInset = if (showStrip) 0.dp else WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val bottomBarPadding = when {
+        !useFloating -> 0.dp
+        hideBar -> navBarInset
+        else -> navBarInset + FloatingNavPillHeight + FloatingNavPillBottomMargin
+    }
     Column(
         // Behind the bar's rounded bottom corners the strip's colour shows: its "lips".
         Modifier.fillMaxSize().then(if (showStrip) Modifier.background(stripColor) else Modifier),
     ) {
-        NavigationSuiteScaffold(
-            modifier = Modifier.weight(1f).then(
+        Box(
+            Modifier.weight(1f).then(
                 if (showStrip) {
                     // The strip pads for the gesture area, so the bar does not.
                     Modifier.consumeWindowInsets(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
@@ -263,39 +289,65 @@ fun TransitApp(
                     Modifier
                 },
             ),
-            navigationItems = {
-                TopLevel.entries.forEach { item ->
-                    val selected = navigator.tab == item
-                    NavigationSuiteItem(
-                        selected = selected,
-                        onClick = { navigator.select(item) },
-                        icon = { Icon(if (selected) item.selectedIcon else item.icon, contentDescription = null) },
-                        label = { Text(stringResource(item.label), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                    )
-                }
-            },
-            state = suite,
         ) {
-            NavHost(
-                nav, startDestination = start.route,
-                enterTransition = enter, exitTransition = exit, popEnterTransition = popEnter, popExitTransition = popExit,
-                predictivePopEnterTransition = predictivePopEnter, predictivePopExitTransition = predictivePopExit,
+            CompositionLocalProvider(LocalBottomBarPadding provides bottomBarPadding) {
+                NavigationSuiteScaffold(
+                    modifier = Modifier.fillMaxSize().then(
+                        if (useFloating && !showStrip) {
+                            // The screens pad for the gesture area and floating pill themselves via LocalBottomBarPadding.
+                            Modifier.consumeWindowInsets(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
+                        } else {
+                            Modifier
+                        },
+                    ),
+                    navigationSuiteType = if (useFloating) NavigationSuiteType.None else defaultSuiteType,
+                    navigationItems = {
+                        TopLevel.entries.forEach { item ->
+                            val selected = navigator.tab == item
+                            NavigationSuiteItem(
+                                selected = selected,
+                                onClick = { navigator.select(item) },
+                                icon = { Icon(if (selected) item.selectedIcon else item.icon, contentDescription = null) },
+                                label = { Text(stringResource(item.label), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                            )
+                        }
+                    },
+                    state = suite,
+                ) {
+                    NavHost(
+                        nav, startDestination = start.route,
+                        enterTransition = enter, exitTransition = exit, popEnterTransition = popEnter, popExitTransition = popExit,
+                        predictivePopEnterTransition = predictivePopEnter, predictivePopExitTransition = predictivePopExit,
+                    ) {
+                        screen<PlanRoute> { PlannerScreen(navigator) }
+                        screen<MapRoute> { MapScreen(navigator) }
+                        screen<AlertsRoute> { AlertsScreen(navigator) }
+                        screen<SettingsRoute> { SettingsScreen(navigator) }
+                        screen<SavedRoute> { SavedScreen(navigator) }
+                        screen<ResultsRoute> { ResultsScreen(navigator) }
+                        screen<JourneyRoute> { JourneyDetailScreen(navigator) }
+                        screen<FollowRoute> { org.southtyrol.transit.feature.follow.FollowScreen(navigator) }
+                        screen<StopRoute> { e -> e.toRoute<StopRoute>().let { StopScreen(navigator, it.stationKey, it.name) } }
+                        screen<TripRoute> { e -> e.toRoute<TripRoute>().let { TripScreen(navigator, it.tripId, it.serviceDate, it.liveRef, it.fromStation, it.fromTime) } }
+                        screen<LinesRoute> { LinesScreen(navigator) }
+                        screen<LineRoute> { e -> LineScreen(navigator, e.toRoute<LineRoute>().key) }
+                        screen<AboutRoute> { AboutScreen(navigator) }
+                        screen<LicensesRoute> { org.southtyrol.transit.feature.settings.LicensesScreen(navigator) }
+                        screen<TicketsRoute> { TicketsScreen(navigator) }
+                    }
+                }
+            }
+            val motion = MaterialTheme.motionScheme
+            androidx.compose.animation.AnimatedVisibility(
+                visible = useFloating && !hideBar,
+                enter = if (reduced) EnterTransition.None else slideInVertically(motion.defaultSpatialSpec()) { it * 2 } + fadeIn(motion.defaultEffectsSpec()),
+                exit = if (reduced) ExitTransition.None else slideOutVertically(motion.fastSpatialSpec()) { it * 2 } + fadeOut(motion.fastEffectsSpec()),
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .then(if (showStrip) Modifier else Modifier.navigationBarsPadding())
+                    .padding(start = 16.dp, end = 16.dp, bottom = FloatingNavPillBottomMargin),
             ) {
-                screen<PlanRoute> { PlannerScreen(navigator) }
-                screen<MapRoute> { MapScreen(navigator) }
-                screen<AlertsRoute> { AlertsScreen(navigator) }
-                screen<SettingsRoute> { SettingsScreen(navigator) }
-                screen<SavedRoute> { SavedScreen(navigator) }
-                screen<ResultsRoute> { ResultsScreen(navigator) }
-                screen<JourneyRoute> { JourneyDetailScreen(navigator) }
-                screen<FollowRoute> { org.southtyrol.transit.feature.follow.FollowScreen(navigator) }
-                screen<StopRoute> { e -> e.toRoute<StopRoute>().let { StopScreen(navigator, it.stationKey, it.name) } }
-                screen<TripRoute> { e -> e.toRoute<TripRoute>().let { TripScreen(navigator, it.tripId, it.serviceDate, it.liveRef, it.fromStation, it.fromTime) } }
-                screen<LinesRoute> { LinesScreen(navigator) }
-                screen<LineRoute> { e -> LineScreen(navigator, e.toRoute<LineRoute>().key) }
-                screen<AboutRoute> { AboutScreen(navigator) }
-                screen<LicensesRoute> { org.southtyrol.transit.feature.settings.LicensesScreen(navigator) }
-                screen<TicketsRoute> { TicketsScreen(navigator) }
+                FloatingNavPill(selected = navigator.tab, onSelect = navigator::select)
             }
         }
         // Slides out as a captured image of its last frame, so nothing has to outlive the followed session.

@@ -205,7 +205,7 @@ class PlannerViewModel @Inject constructor(
             when (val result = location.current()) {
                 is LocationResult.Found -> {
                     // Plan from the exact coordinate; the reverse-geocoded name is only a label.
-                    val nearest = places.reverse(result.point, language.current())
+                    val nearest = places.reverse(result.point, language.currentAsync())
                     val place = Place("", nearest.name, PlaceType.COORDINATE, result.point, nearest.locality)
                     update { if (field == Field.FROM) it.copy(from = place, locating = null) else it.copy(to = place, locating = null) }
                     then?.invoke()

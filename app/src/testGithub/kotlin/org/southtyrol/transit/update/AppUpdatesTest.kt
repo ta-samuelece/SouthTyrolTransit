@@ -122,4 +122,14 @@ class AppUpdatesTest {
         assertFalse(isStaleUpdateFile("SouthTyrolTransit-0.1.8.apk", "0.1.7"))
         assertFalse(isStaleUpdateFile("SouthTyrolTransit-0.1.7.apk", "0.1.7-preview.4"))
     }
+
+    @Test fun releasePageUrlRequiresHttpsScheme() {
+        val httpsBody = """{"tag_name":"v0.2.0","html_url":" https://github.com/o/r/releases/tag/v0.2.0 ","assets":[${asset("a-release.apk")}]}"""
+        assertEquals("https://github.com/o/r/releases/tag/v0.2.0", ReleaseParser.parse(httpsBody).first!!.pageUrl)
+
+        for (badUrl in listOf("http://github.com/o/r", "javascript:alert(1)", "intent://scan/#Intent;end")) {
+            val badBody = """{"tag_name":"v0.2.0","html_url":"$badUrl","assets":[${asset("a-release.apk")}]}"""
+            assertEquals("", ReleaseParser.parse(badBody).first!!.pageUrl)
+        }
+    }
 }

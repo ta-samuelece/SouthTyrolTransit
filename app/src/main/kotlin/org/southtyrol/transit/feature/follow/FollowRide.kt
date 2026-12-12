@@ -1,11 +1,6 @@
 package org.southtyrol.transit.feature.follow
 
-import android.Manifest
-import android.content.pm.PackageManager
-import android.os.Build
 import android.widget.Toast
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -41,7 +36,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -108,18 +102,17 @@ fun rememberRideFollower(onStarted: (RideSession) -> Unit = {}, viewModel: Follo
         if (viewModel.start(new)) started(new)
         else Toast.makeText(context, R.string.follow_start_failed, Toast.LENGTH_LONG).show()
     }
-    val notifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+    val requestNotifications = org.southtyrol.transit.feature.common.rememberNotificationPermission(
+        stringResource(R.string.notifications_rationale_title),
+        stringResource(R.string.notifications_rationale_body),
+    ) { ok, _ ->
         if (!ok) Toast.makeText(context, R.string.follow_notifications_denied, Toast.LENGTH_LONG).show()
         asking?.let(::begin)
         asking = null
     }
     fun proceed(new: RideSession) {
-        val granted = Build.VERSION.SDK_INT < 33 || ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
-        if (granted) begin(new)
-        else {
-            asking = new
-            notifications.launch(Manifest.permission.POST_NOTIFICATIONS)
-        }
+        asking = new
+        requestNotifications()
     }
 
     pending?.let { new ->

@@ -4,8 +4,6 @@ package org.southtyrol.transit.feature.settings
 
 import android.Manifest
 import android.os.Build
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -166,7 +164,13 @@ class SettingsViewModel @Inject constructor(
 }
 
 @Composable
-private fun SubScreen(title: String, navigator: Navigator, showBack: Boolean = true, content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit) {
+private fun SubScreen(
+    title: String,
+    navigator: Navigator,
+    showBack: Boolean = true,
+    snackbarHost: @Composable () -> Unit = {},
+    content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit,
+) {
     Scaffold(
         topBar = {
             TopAppBar(
@@ -176,6 +180,7 @@ private fun SubScreen(title: String, navigator: Navigator, showBack: Boolean = t
                 },
             )
         },
+        snackbarHost = snackbarHost,
     ) { padding ->
         val extraBottom = org.southtyrol.transit.ui.LocalBottomBarPadding.current
         LazyColumn(Modifier.padding(padding), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp + extraBottom), content = content)
@@ -190,11 +195,37 @@ fun SettingsScreen(navigator: Navigator, viewModel: SettingsViewModel = hiltView
     val status by viewModel.status.collectAsStateWithLifecycle()
     val icon by viewModel.icon.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val snackbar = remember { androidx.compose.material3.SnackbarHostState() }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val deniedNotificationsText = stringResource(R.string.notifications_denied)
+    val openSettingsLabel = stringResource(R.string.location_open_settings)
+    val showNotificationsDenied: (Boolean) -> Unit = { withSettingsAction ->
+        scope.launch {
+            val result = snackbar.showSnackbar(
+                deniedNotificationsText,
+                actionLabel = if (withSettingsAction) openSettingsLabel else null,
+                withDismissAction = true,
+            )
+            if (result == androidx.compose.material3.SnackbarResult.ActionPerformed) {
+                org.southtyrol.transit.feature.common.openAppSettings(context)
+            }
+        }
+    }
     var language by remember { mutableStateOf(AppLanguage.selected()) }
     val updates = org.southtyrol.transit.update.updateSettingsRows { label, hint, checked, onChange -> SwitchRow(label, hint, checked, onChange) }
     var whatsNewOpen by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     if (whatsNewOpen) org.southtyrol.transit.whatsnew.WhatsNewReadSheet(onDismiss = { whatsNewOpen = false })
-    val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted -> viewModel.alerts(granted) }
+    val requestNotifications = org.southtyrol.transit.feature.common.rememberNotificationPermission(
+        stringResource(R.string.notifications_rationale_title),
+        stringResource(R.string.notifications_rationale_body),
+    ) { granted, permanentlyDenied ->
+        if (granted && Notifications.canPost(context)) {
+            viewModel.alerts(true)
+        } else {
+            viewModel.alerts(false)
+            showNotificationsDenied(permanentlyDenied || granted)
+        }
+    }
     // Which choice flyout (or the app icon sheet) is open, if any.
     var choice by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf<String?>(null) }
     val dismiss = { choice = null }
@@ -232,7 +263,11 @@ fun SettingsScreen(navigator: Navigator, viewModel: SettingsViewModel = hiltView
         }
     }
 
-    SubScreen(stringResource(R.string.settings_title), navigator) {
+    SubScreen(
+        stringResource(R.string.settings_title),
+        navigator,
+        snackbarHost = { androidx.compose.material3.SnackbarHost(snackbar) },
+    ) {
         item {
             SettingsGroup(stringResource(R.string.settings_saved)) {
                 item { LinkRow(stringResource(R.string.settings_saved_manage), Icons.Rounded.Star, navigator::saved) }
@@ -315,9 +350,17 @@ fun SettingsScreen(navigator: Navigator, viewModel: SettingsViewModel = hiltView
             SettingsGroup(stringResource(R.string.settings_notifications)) {
                 item {
                     SwitchRow(stringResource(R.string.settings_alert_notifications), stringResource(R.string.settings_alert_notifications_hint), prefs.alertNotifications) { enable ->
-                        if (enable && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !Notifications.canPost(context)) {
-                            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
-                        } else viewModel.alerts(enable)
+                        when {
+                            !enable -> viewModel.alerts(false)
+                            Notifications.canPost(context) -> viewModel.alerts(true)
+                            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                                androidx.core.content.ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED ->
+                                requestNotifications()
+                            else -> {
+                                viewModel.alerts(false)
+                                showNotificationsDenied(true)
+                            }
+                        }
                     }
                 }
             }

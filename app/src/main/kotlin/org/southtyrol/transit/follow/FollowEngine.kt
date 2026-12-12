@@ -47,7 +47,7 @@ class FollowEngine @Inject constructor(
         launch {
             // The timetable may still be downloading: try again until some leg matches.
             while (true) {
-                runs.value = trips.forJourney(session.journey, language.current())
+                runs.value = trips.forJourney(session.journey, language.currentAsync())
                 if (runs.value.isNotEmpty()) break
                 delay(MATCH_RETRY_MS)
             }

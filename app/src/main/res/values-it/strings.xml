@@ -8,6 +8,7 @@
 
     <string name="action_back">Indietro</string>
     <string name="action_cancel">Annulla</string>
+    <string name="action_continue">Continua</string>
     <string name="action_clear">Cancella</string>
     <string name="action_collapse">Comprimi</string>
     <string name="action_expand">Espandi</string>
@@ -111,6 +112,11 @@
     <string name="location_denied_hint">Puoi comunque cercare le fermate per nome. La posizione può essere consentita più tardi nelle impostazioni di sistema.</string>
     <string name="location_unavailable">La tua posizione non è al momento disponibile.</string>
     <string name="location_open_settings">Apri impostazioni</string>
+    <string name="location_rationale_title">Accesso alla posizione</string>
+    <string name="location_rationale_body">La tua posizione viene usata solo per trovare le fermate vicine, centrare la mappa o pianificare da dove ti trovi. Non viene mai salvata né tracciata.</string>
+    <string name="notifications_rationale_title">Consenti notifiche</string>
+    <string name="notifications_rationale_body">Le notifiche permettono all\'app di mostrare gli avvisi per le fermate e linee salvate e l\'avanzamento in diretta di un viaggio seguito.</string>
+    <string name="notifications_denied">Le notifiche sono disattivate. Puoi attivarle nelle impostazioni di sistema.</string>
 
     <string name="results_earlier">Collegamenti precedenti</string>
     <string name="results_later">Collegamenti successivi</string>

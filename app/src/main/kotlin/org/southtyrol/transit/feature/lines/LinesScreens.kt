@@ -228,7 +228,7 @@ class LineViewModel @AssistedInject constructor(
     fun load() = viewModelScope.launch {
         try {
             val line = repo.line(key) ?: run { _state.update { it.copy(loading = false, error = DataError.NotFound) }; return@launch }
-            val variants = repo.variants(line, language.current())
+            val variants = repo.variants(line, language.currentAsync())
             _state.update { it.copy(line = line, variants = variants, loading = false, error = null) }
             loadTrips()
         } catch (e: DataException) {
@@ -243,7 +243,7 @@ class LineViewModel @AssistedInject constructor(
         val line = s.line ?: return
         val variant = s.variants.getOrNull(s.selected) ?: return
         val now = Instant.now()
-        val trips = runCatching { repo.trips(line, variant, now.minus(Duration.ofMinutes(20)), now.plus(Duration.ofHours(4)), language.current()) }.getOrDefault(emptyList())
+        val trips = runCatching { repo.trips(line, variant, now.minus(Duration.ofMinutes(20)), now.plus(Duration.ofHours(4)), language.currentAsync()) }.getOrDefault(emptyList())
         _state.update { it.copy(trips = trips) }
     }
 
@@ -310,6 +310,7 @@ fun LineScreen(navigator: Navigator, key: String) {
                         )
                     }
                     val camera = remember(variant, state.selected) { CameraRequest.Fit(variant?.shape.orEmpty(), key = state.selected) }
+                    val alertLanguage = AppLanguage.textLanguages()
                     org.southtyrol.transit.feature.common.ExpandableMapPage(mapState, hasMap, mapContent, camera) { listModifier ->
                     val bottomBarPadding = org.southtyrol.transit.ui.LocalBottomBarPadding.current
                     LazyColumn(listModifier, state = listState, contentPadding = PaddingValues(bottom = 24.dp + bottomBarPadding)) {
@@ -331,7 +332,7 @@ fun LineScreen(navigator: Navigator, key: String) {
                         }
                         if (alerts.isNotEmpty()) {
                             item { SectionHeader(stringResource(R.string.line_alerts)) }
-                            itemsIndexed(alerts, key = { _, a -> "a:" + a.id }, contentType = { _, _ -> "alert" }) { _, alert -> AlertCard(alert, AppLanguage.textLanguages(), now, Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) }
+                            itemsIndexed(alerts, key = { _, a -> "a:" + a.id }, contentType = { _, _ -> "alert" }) { _, alert -> AlertCard(alert, alertLanguage, now, Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) }
                         }
                         item { SectionHeader(stringResource(R.string.line_next_trips)) }
                         val upcoming = trips.departures.take(12)

@@ -7,7 +7,6 @@ import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.runtime.computedStateOf
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
@@ -191,13 +190,14 @@ fun MapLipPage(
             }
         }
         val titleAfter = with(density) { TITLE_AFTER.roundToPx() }
-        val showTitle by remember(listState) {
-            derivedStateOf {
+        val showTitle by remember(listState, titleAfter) {
+            computedStateOf {
                 listState != null && covered() >= 1f &&
                     (listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > titleAfter)
             }
         }
-        val titleAlpha by animateFloatAsState(if (showTitle) 1f else 0f, label = "lipTitle")
+        val titleAlpha = animateFloatAsState(if (showTitle) 1f else 0f, label = "lipTitle")
+        val renderTitle by remember { computedStateOf { titleAlpha.value > 0f } }
         val opened = maxOf(closed, maxHeight * OPEN_SHARE)
         val target = if (open) opened else closed
         val lip = remember { Animatable(target, Dp.VectorConverter) }
@@ -319,9 +319,9 @@ fun MapLipPage(
             ) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.action_back)) }
             // The page's title, once its own heading has scrolled under the header.
             Row(
-                Modifier.weight(1f).padding(horizontal = 8.dp).graphicsLayer { alpha = titleAlpha },
+                Modifier.weight(1f).padding(horizontal = 8.dp).graphicsLayer { alpha = titleAlpha.value },
                 verticalAlignment = Alignment.CenterVertically,
-            ) { if (title != null && titleAlpha > 0f) title() }
+            ) { if (title != null && renderTitle) title() }
             end()
         }
     }

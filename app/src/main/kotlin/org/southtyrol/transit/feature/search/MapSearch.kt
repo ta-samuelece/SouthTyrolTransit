@@ -159,7 +159,7 @@ class MapSearchViewModel @Inject constructor(
                 val found = runCatching { lines.search(query) }.getOrDefault(emptyList())
                 try {
                     // The same stops as the planner; a slow network shows the timetable's matches meanwhile.
-                    stopSearch.search(query, language.current()).collect { stops ->
+                    stopSearch.search(query, language.currentAsync()).collect { stops ->
                         _search.update { if (it.query.trim() == query) it.copy(stops = stops, lines = found, loading = false, error = null) else it }
                     }
                 } catch (e: DataException) {
@@ -196,7 +196,7 @@ class MapSearchViewModel @Inject constructor(
             when (val result = location.current()) {
                 is LocationResult.Found -> {
                     try {
-                        val stops = stopSearch.nearby(result.point, language.current())
+                        val stops = stopSearch.nearby(result.point, language.currentAsync())
                         _nearby.value = NearbyState.Found(stops, result.point !in org.southtyrol.transit.model.Geo.SouthTyrol)
                     } catch (e: DataException) {
                         _nearby.value = NearbyState.Error(e.error)

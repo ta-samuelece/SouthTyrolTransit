@@ -179,7 +179,7 @@ class TripViewModel @AssistedInject constructor(
 
     fun load() = viewModelScope.launch {
         base.value = try {
-            val detail = trips.trip(tripId, runCatching { LocalDate.parse(date) }.getOrElse { LocalDate.now(org.southtyrol.transit.model.TransitZone) }, names.current())
+            val detail = trips.trip(tripId, runCatching { LocalDate.parse(date) }.getOrElse { LocalDate.now(org.southtyrol.transit.model.TransitZone) }, names.currentAsync())
             if (detail == null) TripLoad.NotFound else TripLoad.Ready(detail)
         } catch (e: DataException) {
             TripLoad.Error(e.error)
@@ -207,7 +207,7 @@ class TripViewModel @AssistedInject constructor(
         if (realtime.snapshot.value.update(detail.trip.id, detail.serviceDate) != null) return ""
         if (lastLookup?.let { java.time.Duration.between(it, now) < java.time.Duration.ofMinutes(2) } == true) return ""
         lastLookup = now
-        return trips.findLiveRef(detail, names.current(), now)
+        return trips.findLiveRef(detail, names.currentAsync(), now)
     }
 }
 

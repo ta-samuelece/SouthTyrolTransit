@@ -220,7 +220,11 @@ fun JourneyDetailContent(journey: Journey, navigator: Navigator, modifier: Modif
                 )
             }
         }
-        itemsIndexed(journey.legs, contentType = { _, leg -> if (leg.mode == TransportMode.WALK) "walk" else "transit" }) { index, leg ->
+        itemsIndexed(
+            journey.legs,
+            key = { index, leg -> "$index:${leg.mode.name}:${leg.line}:${leg.departure.epochSecond}" },
+            contentType = { _, leg -> if (leg.mode == TransportMode.WALK) "walk" else "transit" },
+        ) { index, leg ->
             val previous = journey.legs.getOrNull(index - 1)
             if (previous != null && previous.mode.isTransit && leg.mode.isTransit) TransferRow(Duration.between(previous.bestArrival, leg.bestDeparture))
             if (leg.mode == TransportMode.WALK) WalkLeg(leg, now)

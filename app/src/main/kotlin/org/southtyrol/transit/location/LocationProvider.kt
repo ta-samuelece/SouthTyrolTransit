@@ -58,7 +58,11 @@ class AndroidLocationProvider(private val context: Context) : LocationProvider {
             .minByOrNull { it.accuracy }
         if (recent != null) return recent.toResult()
         val provider = providers.firstOrNull() ?: return LocationResult.Unavailable
-        val fresh = withTimeoutOrNull(12_000) { request(manager, provider) }
+        val fresh = try {
+            withTimeoutOrNull(12_000) { request(manager, provider) }
+        } catch (_: SecurityException) {
+            return LocationResult.PermissionDenied
+        }
         return fresh?.toResult()
             ?: providers.mapNotNull { runCatching { manager.getLastKnownLocation(it) }.getOrNull() }.maxByOrNull { it.time }?.toResult()
             ?: LocationResult.Unavailable
@@ -74,8 +78,19 @@ class AndroidLocationProvider(private val context: Context) : LocationProvider {
             .filter { runCatching { manager.isProviderEnabled(it) }.getOrDefault(false) }
             .let { enabled -> if (fused.isNotEmpty() && fused[0] in enabled) fused else enabled }
         val listener = LocationListener { location -> trySend(location.toResult()) }
-        providers.forEach { manager.requestLocationUpdates(it, intervalMillis, minDistanceMeters, listener, Looper.getMainLooper()) }
-        awaitClose { manager.removeUpdates(listener) }
+        var registered = false
+        for (provider in providers) {
+            try {
+                manager.requestLocationUpdates(provider, intervalMillis, minDistanceMeters, listener, Looper.getMainLooper())
+                registered = true
+            } catch (_: SecurityException) {
+                runCatching { manager.removeUpdates(listener) }
+                close()
+                return@callbackFlow
+            }
+        }
+        if (!registered) { close(); return@callbackFlow }
+        awaitClose { runCatching { manager.removeUpdates(listener) } }
     }
 
     @SuppressLint("MissingPermission")
@@ -87,11 +102,11 @@ class AndroidLocationProvider(private val context: Context) : LocationProvider {
         } else {
             val listener = object : LocationListener {
                 override fun onLocationChanged(location: Location) {
-                    manager.removeUpdates(this)
+                    runCatching { manager.removeUpdates(this) }
                     if (cont.isActive) cont.resume(location)
                 }
             }
-            cont.invokeOnCancellation { manager.removeUpdates(listener) }
+            cont.invokeOnCancellation { runCatching { manager.removeUpdates(listener) } }
             @Suppress("DEPRECATION")
             manager.requestSingleUpdate(provider, listener, Looper.getMainLooper())
         }

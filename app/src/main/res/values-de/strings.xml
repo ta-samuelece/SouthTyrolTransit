@@ -8,6 +8,7 @@
 
     <string name="action_back">Zurück</string>
     <string name="action_cancel">Abbrechen</string>
+    <string name="action_continue">Weiter</string>
     <string name="action_clear">Löschen</string>
     <string name="action_collapse">Einklappen</string>
     <string name="action_expand">Ausklappen</string>
@@ -111,6 +112,11 @@
     <string name="location_denied_hint">Du kannst Haltestellen weiterhin nach Namen suchen. Der Standort kann später in den Systemeinstellungen erlaubt werden.</string>
     <string name="location_unavailable">Dein Standort ist gerade nicht verfügbar.</string>
     <string name="location_open_settings">Einstellungen öffnen</string>
+    <string name="location_rationale_title">Standortzugriff</string>
+    <string name="location_rationale_body">Dein Standort wird nur genutzt, um Haltestellen in der Nähe zu finden, die Karte zu zentrieren oder ab deinem Standort zu planen. Er wird nie gespeichert oder verfolgt.</string>
+    <string name="notifications_rationale_title">Benachrichtigungen erlauben</string>
+    <string name="notifications_rationale_body">Mit Benachrichtigungen zeigt die App Meldungen für deine gespeicherten Haltestellen und Linien sowie den Fortschritt einer verfolgten Fahrt.</string>
+    <string name="notifications_denied">Benachrichtigungen sind deaktiviert. Du kannst sie in den Systemeinstellungen einschalten.</string>
 
     <string name="results_earlier">Frühere Verbindungen</string>
     <string name="results_later">Spätere Verbindungen</string>

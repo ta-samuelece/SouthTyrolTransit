@@ -10,6 +10,7 @@
     <!-- Generic actions -->
     <string name="action_back">Back</string>
     <string name="action_cancel">Cancel</string>
+    <string name="action_continue">Continue</string>
     <string name="action_clear">Clear</string>
     <string name="action_collapse">Collapse</string>
     <string name="action_expand">Expand</string>
@@ -115,6 +116,11 @@
     <string name="location_denied_hint">You can still search for stops by name. Location can be allowed later in the system settings.</string>
     <string name="location_unavailable">Your location is currently unavailable.</string>
     <string name="location_open_settings">Open settings</string>
+    <string name="location_rationale_title">Location access</string>
+    <string name="location_rationale_body">Your location is used only to find nearby stops, center the map, or plan from where you are. It is never stored or tracked.</string>
+    <string name="notifications_rationale_title">Notification access</string>
+    <string name="notifications_rationale_body">Notifications let the app show service notices for your saved stops and lines, and live progress while you follow a journey.</string>
+    <string name="notifications_denied">Notifications are turned off. You can enable them in system settings.</string>
 
     <!-- Results and journey -->
     <string name="results_earlier">Earlier connections</string>

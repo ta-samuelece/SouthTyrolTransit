@@ -55,7 +55,14 @@ class NewInVersionViewModel @Inject constructor(
             val version = BuildConfig.VERSION_NAME
             val seen = settings.current().notesSeenVersion
             if (seen == version) return@launch
-            val info = context.packageManager.getPackageInfo(context.packageName, 0)
+            val info = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+                    context.packageManager.getPackageInfo(context.packageName, android.content.pm.PackageManager.PackageInfoFlags.of(0))
+                } else {
+                    @Suppress("DEPRECATION")
+                    context.packageManager.getPackageInfo(context.packageName, 0)
+                }
+            }
             val hasCards = bundled.load().highlights.isNotEmpty()
             // Recorded before showing: the sheet is a courtesy, and must never come back on every start.
             settings.setNotesSeenVersion(version)

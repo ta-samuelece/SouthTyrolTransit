@@ -211,7 +211,7 @@ class PlacesViewModel @Inject constructor(
             // Only a changed query starts a search, never the search's own updates.
             _state.map { it.query.trim() }.distinctUntilChanged().debounce(300).collectLatest { query ->
                 if (query.length < 2) { _state.update { it.copy(results = emptyList(), loading = false, error = null) }; return@collectLatest }
-                val (results, error) = places.search(query, language.current())
+                val (results, error) = places.search(query, language.currentAsync())
                 _state.update { if (it.query.trim() == query) it.copy(results = results, loading = false, error = error) else it }
             }
         }
@@ -222,7 +222,7 @@ class PlacesViewModel @Inject constructor(
 
     /** Any point picked on the map, labelled with the nearest address; planned as a coordinate. */
     fun resolvePoint(point: Point, fallbackName: String, onPlace: (Place) -> Unit) = viewModelScope.launch {
-        val nearest = places.reverse(point, language.current())
+        val nearest = places.reverse(point, language.currentAsync())
         onPlace(Place("", nearest.name.ifBlank { fallbackName }, PlaceType.ADDRESS, point, nearest.locality))
     }
 
@@ -308,7 +308,7 @@ fun PlaceSearchSheet(
                 }
                 if (withSaved && recents.isNotEmpty()) {
                     item(contentType = "header") { SectionHeader(stringResource(R.string.planner_recent_places)) }
-                    itemsIndexed(recents, contentType = { _, _ -> "sheet" }) { index, place -> SheetItem(place.name, locality(place), Icons.Rounded.History, index, recents.size) { onChoose(place) } }
+                    itemsIndexed(recents, key = { index, p -> "r:$index:${p.id}" }, contentType = { _, _ -> "sheet" }) { index, place -> SheetItem(place.name, locality(place), Icons.Rounded.History, index, recents.size) { onChoose(place) } }
                 }
             } else {
                 if (state.loading) item { TransitLoading() }

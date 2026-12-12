@@ -7,8 +7,8 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -43,23 +43,56 @@ class MainActivity : AppCompatActivity() {
 
     override fun onNewIntent(intent: android.content.Intent) {
         super.onNewIntent(intent)
+        setIntent(intent)
         readStop(intent)
     }
 
     private fun readStop(intent: android.content.Intent?) {
-        if (intent?.getBooleanExtra(EXTRA_FOLLOW, false) == true) {
+        if (intent == null) return
+        val follow = try {
+            intent.getBooleanExtra(EXTRA_FOLLOW, false)
+        } catch (_: RuntimeException) {
+            android.util.Log.w(TAG, "Ignored malformed intent extras")
+            return
+        }
+        if (follow) {
             openFollow.value = true
             intent.removeExtra(EXTRA_FOLLOW)
         }
-        val key = intent?.getStringExtra(EXTRA_STOP_KEY) ?: return
-        openStop.value = key to intent.getStringExtra(EXTRA_STOP_NAME).orEmpty()
-        intent.removeExtra(EXTRA_STOP_KEY)
+        val rawKey = try {
+            intent.getStringExtra(EXTRA_STOP_KEY)
+        } catch (_: RuntimeException) {
+            android.util.Log.w(TAG, "Ignored malformed stop intent extras")
+            return
+        }
+        if (rawKey != null) {
+            val key = sanitizeStopKey(rawKey)
+            if (key != null) {
+                val rawName = runCatching { intent.getStringExtra(EXTRA_STOP_NAME) }.getOrNull()
+                openStop.value = key to sanitizeStopName(rawName)
+            }
+            intent.removeExtra(EXTRA_STOP_KEY)
+            intent.removeExtra(EXTRA_STOP_NAME)
+        }
     }
 
     companion object {
+        private const val TAG = "MainActivity"
         private const val EXTRA_STOP_KEY = "org.southtyrol.transit.STOP_KEY"
         private const val EXTRA_STOP_NAME = "org.southtyrol.transit.STOP_NAME"
         private const val EXTRA_FOLLOW = "org.southtyrol.transit.FOLLOW"
+        private const val MAX_STOP_KEY_LENGTH = 128
+        private const val MAX_STOP_NAME_LENGTH = 200
+
+        internal fun sanitizeStopKey(raw: String?): String? {
+            val trimmed = raw?.trim() ?: return null
+            if (trimmed.isEmpty() || trimmed.length > MAX_STOP_KEY_LENGTH) return null
+            if (trimmed.any { it.isISOControl() }) return null
+            return trimmed
+        }
+
+        internal fun sanitizeStopName(raw: String?): String =
+            raw.orEmpty().filterNot { it.isISOControl() }.trim().take(MAX_STOP_NAME_LENGTH)
 
         fun openFollowIntent(context: android.content.Context): android.content.Intent =
             android.content.Intent(context, MainActivity::class.java)
@@ -105,11 +138,10 @@ class MainActivity : AppCompatActivity() {
             }
             // System bar icons follow the app's theme, not the system's: with the phone in dark mode and the
             // app set to Light, "auto" would keep white icons on a light background.
-            DisposableEffect(dark) {
+            SideEffect(dark) {
                 val transparent = android.graphics.Color.TRANSPARENT
                 val style = if (dark) SystemBarStyle.dark(transparent) else SystemBarStyle.light(transparent, transparent)
                 enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
-                onDispose {}
             }
             TransitTheme(darkTheme = dark, dynamicColor = settings.dynamicColor, amoled = settings.amoledDark) {
                 CompositionLocalProvider(

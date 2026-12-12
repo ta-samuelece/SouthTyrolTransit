@@ -304,7 +304,7 @@ class WidgetUpdateWorker @AssistedInject constructor(
             val stopKey = prefs[WidgetState.stopKey] ?: continue
             val now = Instant.now()
             try {
-                val lang = language.current()
+                val lang = language.currentAsync()
                 val (list, source) = departures.load(stopKey, false, now, lang, Duration.ofHours(3))
                 val live = if (source == BoardSource.SCHEDULE) departures.liveOverlay(stopKey, now, false, lang) else null
                 val board = departures.merge(list, source, realtime.snapshot.value, alerts.state.first().alerts, false, now, live = live)
@@ -337,7 +337,9 @@ class WidgetConfigActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        val appWidgetId = intent?.extras?.getInt(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID) ?: AppWidgetManager.INVALID_APPWIDGET_ID
+        val appWidgetId = runCatching {
+            intent?.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
+        }.getOrNull() ?: AppWidgetManager.INVALID_APPWIDGET_ID
         // Backing out leaves the widget unplaced.
         setResult(RESULT_CANCELED, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId))
         // Exported for the launcher, so any app can start it: only a widget of ours may be configured.

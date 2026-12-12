@@ -42,7 +42,9 @@ language). The one qualified `@NamesLanguage` (`app/.../di/NamesLanguage.kt`) re
 setting (`UserSettings.nameLanguage`: `APP`, `GERMAN`, `ITALIAN`) with `NameLanguage.resolve`: `APP`
 returns `AppLanguage.current()` unchanged, so the default changes nothing; the others return `de` or `it`.
 The binding is the singleton `NamesLanguageProvider`: it keeps the choice in a `StateFlow` that follows
-DataStore, and reads it, blocking, when called before the first value arrives, so a cold widget or follow
+DataStore without blocking the calling thread. `current()` falls back to `AppLanguage.current()` if the
+first DataStore value has not arrived yet, while suspending callers (`currentAsync()`, used across
+ViewModels, engines, widget, and workers) wait for the first non-null value so a cold widget or follow
 update gets the stored choice. Its `changes` flow is what open screens observe: the stop board, the line
 page and the trip screen reload on a change, and the map refetches its stops on any settings change.
 

@@ -93,22 +93,125 @@ fun PollWhileVisible(periodMillis: Long, key: Any? = Unit, action: suspend () ->
     }
 }
 
-/** Returns a launcher that asks for foreground location and reports whether it was granted. */
+/** Traverses [ContextWrapper] layers to find the hosting [Activity] for rationale checks. */
+internal tailrec fun android.content.Context.findActivity(): android.app.Activity? = when (this) {
+    is android.app.Activity -> this
+    is android.content.ContextWrapper -> baseContext.findActivity()
+    else -> null
+}
+
+/**
+ * Returns a launcher that asks for foreground location and reports whether it was granted.
+ * Checks grant state dynamically, shows a rationale dialog when appropriate, and skips the
+ * system prompt if already granted.
+ */
 @Composable
 fun rememberLocationPermission(onResult: (Boolean) -> Unit): () -> Unit {
     val callback by rememberUpdatedState(onResult)
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val activity = context.findActivity()
+    var showRationale by androidx.compose.runtime.remember { mutableStateOf(false) }
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
         callback(result.values.any { it })
     }
-    return { launcher.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)) }
+    if (showRationale) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { showRationale = false; callback(false) },
+            title = { Text(stringResource(R.string.location_rationale_title)) },
+            text = { Text(stringResource(R.string.location_rationale_body)) },
+            confirmButton = {
+                androidx.compose.material3.TextButton(
+                    onClick = {
+                        showRationale = false
+                        launcher.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+                    },
+                ) { Text(stringResource(R.string.action_continue)) }
+            },
+            dismissButton = {
+                androidx.compose.material3.TextButton(onClick = { showRationale = false; callback(false) }) {
+                    Text(stringResource(R.string.action_cancel))
+                }
+            },
+        )
+    }
+    return {
+        val fineGranted = androidx.core.content.ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED
+        val coarseGranted = androidx.core.content.ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED
+        when {
+            fineGranted || coarseGranted -> callback(true)
+            activity != null && (
+                androidx.core.app.ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.ACCESS_FINE_LOCATION) ||
+                    androidx.core.app.ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.ACCESS_COARSE_LOCATION)
+                ) -> showRationale = true
+            else -> launcher.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+        }
+    }
+}
+
+/**
+ * Returns a launcher that asks for `POST_NOTIFICATIONS` on Android 13+, showing a rationale dialog
+ * when recommended and reporting both grant state and permanent denial.
+ */
+@Composable
+fun rememberNotificationPermission(
+    rationaleTitle: String,
+    rationaleBody: String,
+    onResult: (granted: Boolean, permanentlyDenied: Boolean) -> Unit,
+): () -> Unit {
+    val callback by rememberUpdatedState(onResult)
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val activity = context.findActivity()
+    var showRationale by androidx.compose.runtime.remember { mutableStateOf(false) }
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) {
+            callback(true, false)
+        } else {
+            val permanentlyDenied = activity != null &&
+                android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU &&
+                !androidx.core.app.ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.POST_NOTIFICATIONS)
+            callback(false, permanentlyDenied)
+        }
+    }
+    if (showRationale) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { showRationale = false; callback(false, false) },
+            title = { Text(rationaleTitle) },
+            text = { Text(rationaleBody) },
+            confirmButton = {
+                androidx.compose.material3.TextButton(
+                    onClick = {
+                        showRationale = false
+                        launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    },
+                ) { Text(stringResource(R.string.action_continue)) }
+            },
+            dismissButton = {
+                androidx.compose.material3.TextButton(onClick = { showRationale = false; callback(false, false) }) {
+                    Text(stringResource(R.string.action_cancel))
+                }
+            },
+        )
+    }
+    return {
+        when {
+            android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.TIRAMISU ||
+                androidx.core.content.ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED ->
+                callback(true, false)
+            activity != null && androidx.core.app.ActivityCompat.shouldShowRequestPermissionRationale(activity, Manifest.permission.POST_NOTIFICATIONS) ->
+                showRationale = true
+            else -> launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
 }
 
 /** Opens this app's page in the system settings, where a permission can be allowed after all. */
 fun openAppSettings(context: android.content.Context) {
-    context.startActivity(
-        android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.fromParts("package", context.packageName, null))
-            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
-    )
+    runCatching {
+        context.startActivity(
+            android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.fromParts("package", context.packageName, null))
+                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
+        )
+    }
 }
 
 /**
@@ -384,7 +487,9 @@ fun AlertCard(
     var shownLanguage by rememberSaveable(alert.id, language) { mutableStateOf(language) }
     val header = alert.headers.localized(shownLanguage)
     val body = alert.descriptions.localized(shownLanguage)
-    val languages = (alert.headers.keys + alert.descriptions.keys).map { Languages.normalize(it) }.filter { it.isNotBlank() }.distinct().sorted()
+    val languages = androidx.compose.runtime.remember(alert.headers, alert.descriptions) {
+        (alert.headers.keys + alert.descriptions.keys).map { Languages.normalize(it) }.filter { it.isNotBlank() }.distinct().sorted()
+    }
     androidx.compose.material3.Surface(
         shape = shape,
         color = MaterialTheme.colorScheme.surfaceContainer,
@@ -421,7 +526,9 @@ fun AlertCard(
                 }
                 Icon(if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, contentDescription = null)
             }
-            val lines = lineNames.distinct().sortedWith(compareBy({ it.takeWhile(Char::isDigit).toIntOrNull() ?: Int.MAX_VALUE }, { it })).take(12)
+            val lines = androidx.compose.runtime.remember(lineNames) {
+                lineNames.distinct().sortedWith(compareBy({ it.takeWhile(Char::isDigit).toIntOrNull() ?: Int.MAX_VALUE }, { it })).take(12)
+            }
             if (lines.isNotEmpty()) {
                 FlexBox(Modifier.padding(start = 54.dp), config = { wrap(FlexWrap.Wrap); columnGap(4.dp); rowGap(4.dp) }) {
                     lines.forEach { name -> AlertLineBadge(name, lineRoutes[name], onLine) }

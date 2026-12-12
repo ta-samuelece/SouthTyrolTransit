@@ -165,7 +165,7 @@ object ReleaseParser {
         return AppRelease(
             version = Versions.clean(r.tag),
             notes = r.body.orEmpty().trim(),
-            pageUrl = r.pageUrl,
+            pageUrl = r.pageUrl.trim().takeIf { it.startsWith("https://") }.orEmpty(),
             apkUrl = apk.url,
             apkSize = apk.size,
             preview = r.prerelease,

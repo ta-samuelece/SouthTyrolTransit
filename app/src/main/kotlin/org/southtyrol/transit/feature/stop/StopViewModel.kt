@@ -154,7 +154,7 @@ class StopViewModel @AssistedInject constructor(
             // window changed must not overwrite the newer window's board.
             fun sameWindow(n: StopState) = n.start == s.start && n.end == s.end && n.arrivals == s.arrivals
             try {
-                val (list, source) = departures.load(stationKey, s.arrivals, from, language.current(), Duration.between(from, until).coerceAtLeast(STEP))
+                val (list, source) = departures.load(stationKey, s.arrivals, from, language.currentAsync(), Duration.between(from, until).coerceAtLeast(STEP))
                 _state.update { if (sameWindow(it)) it.copy(scheduled = list, source = source, loadedAt = now, loading = false, loadingMore = false, error = null) else it }
             } catch (e: DataException) {
                 _state.update { if (sameWindow(it)) it.copy(loading = false, loadingMore = false, error = e.error) else it }
@@ -166,7 +166,7 @@ class StopViewModel @AssistedInject constructor(
             // Live times only exist around now; skip the overlay for boards far in the past or future.
             val from = current.start ?: now
             if (Duration.between(now, from).abs() < Duration.ofHours(3)) {
-                val live = departures.liveOverlay(stationKey, from.coerceAtLeast(now.minus(Duration.ofMinutes(30))), current.arrivals, language.current())
+                val live = departures.liveOverlay(stationKey, from.coerceAtLeast(now.minus(Duration.ofMinutes(30))), current.arrivals, language.currentAsync())
                 _state.update { if (it.arrivals == current.arrivals) it.copy(liveTimes = live) else it }
             }
         }

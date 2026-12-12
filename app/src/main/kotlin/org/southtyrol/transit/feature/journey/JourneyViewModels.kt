@@ -109,11 +109,11 @@ class ResultsViewModel @Inject constructor(
         job = viewModelScope.launch {
             _state.update { it.copy(loading = true, error = null, request = request) }
             try {
-                val result = journeys.plan(request, language.current(), noticeLanguage = AppLanguage.current())
+                val result = journeys.plan(request, language.currentAsync(), noticeLanguage = AppLanguage.current())
                 // With a bike: match every leg to its timetable run first, so a journey without bike
                 // transport never shows up and then disappears.
                 val bikes = if (request.options.withBike) {
-                    val lang = language.current()
+                    val lang = language.currentAsync()
                     result.associate { j -> j.id to trips.forJourney(j, lang).mapValues { it.value.trip.bikes } }
                 } else emptyMap()
                 _state.update { it.copy(loading = false, journeys = result, bikes = bikes, fetchedAt = Instant.now(), error = if (result.isEmpty()) DataError.NotFound else null) }
@@ -187,7 +187,7 @@ class JourneyDetailViewModel @Inject constructor(
         viewModelScope.launch {
             val request = RequestCodec.decode(route.request) ?: run { _state.value = DetailState.Missing; return@launch }
             try {
-                val found = journeys.plan(request, language.current(), noticeLanguage = AppLanguage.current()).firstOrNull { it.id == route.journeyId }
+                val found = journeys.plan(request, language.currentAsync(), noticeLanguage = AppLanguage.current()).firstOrNull { it.id == route.journeyId }
                 _state.value = found?.let { DetailState.Found(it) } ?: DetailState.Missing
             } catch (e: DataException) {
                 _state.value = DetailState.Error(e.error)
@@ -222,7 +222,7 @@ class JourneyLiveViewModel @AssistedInject constructor(
 
     /** Names of each alert's stations by alert id, as on the Alerts tab; empty without the timetable. */
     val alertStops: StateFlow<Map<String, List<String>>> = alertRepository.state.map { state ->
-        val lang = language.current()
+        val lang = language.currentAsync()
         state.alerts.associate { alert ->
             val stations = alert.stops.filter { it.count { c -> c == ':' } == 2 }
             for (key in stations) if (key !in stopNames) stopNames[key] = runCatching { schedule.stop(key, lang)?.name }.getOrNull()
@@ -244,7 +244,7 @@ class JourneyLiveViewModel @AssistedInject constructor(
 
     init {
         viewModelScope.launch {
-            runs.value = trips.forJourney(journey, language.current())
+            runs.value = trips.forJourney(journey, language.currentAsync())
             _matched.value = true
         }
         viewModelScope.launch { runCatching { alertRepository.refresh(appLanguage.current()) } }

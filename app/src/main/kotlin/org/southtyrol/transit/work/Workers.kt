@@ -209,7 +209,7 @@ class AlertCheckWorker @AssistedInject constructor(
 ) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         if (!settings.current().alertNotifications || !Notifications.canPost(applicationContext)) return Result.success()
-        val lang = language.current()
+        val lang = language.currentAsync()
         val textLang = org.southtyrol.transit.di.AppLanguage.textLanguages()
         alerts.refresh(lang, force = true)
         val state = alerts.state.first()

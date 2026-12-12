@@ -133,7 +133,11 @@ private fun rememberInstaller(viewModel: UpdateViewModel): (File) -> Unit {
             try { context.startActivity(viewModel.installIntent(file)) } catch (_: ActivityNotFoundException) {}
         } else {
             pending.value = file
-            permission.launch(viewModel.permissionIntent())
+            try {
+                permission.launch(viewModel.permissionIntent())
+            } catch (_: ActivityNotFoundException) {
+                pending.value = null
+            }
         }
     }
 }
@@ -145,7 +149,7 @@ private fun rememberInstaller(viewModel: UpdateViewModel): (File) -> Unit {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UpdatePrompt(viewModel: UpdateViewModel = hiltViewModel()) {
-    LaunchedEffect(Unit) { viewModel.checkOnStart() }
+    androidx.compose.runtime.SideEffect(Unit) { viewModel.checkOnStart() }
     val show by viewModel.prompt.collectAsStateWithLifecycle()
     val state by viewModel.state.collectAsStateWithLifecycle()
     if (!show) return
@@ -188,8 +192,8 @@ fun UpdatePrompt(viewModel: UpdateViewModel = hiltViewModel()) {
                 TextButton(onClick = { closeThen(viewModel::later) }) { Text(stringResource(R.string.update_later)) }
                 if (s.error == UpdateError.DOWNLOAD) {
                     Button(onClick = { viewModel.update(release) }) { Text(stringResource(R.string.update_retry)) }
-                } else {
-                    Button(onClick = { uri.openUri(release.pageUrl); closeThen(viewModel::later) }) { Text(stringResource(R.string.update_open_page)) }
+                } else if (release.pageUrl.startsWith("https://")) {
+                    Button(onClick = { runCatching { uri.openUri(release.pageUrl) }; closeThen(viewModel::later) }) { Text(stringResource(R.string.update_open_page)) }
                 }
             }
             else -> {
@@ -208,7 +212,9 @@ fun UpdatePrompt(viewModel: UpdateViewModel = hiltViewModel()) {
     ) {
         if (showAll) {
             WhatsNewAllChanges(stringResource(R.string.update_whats_new_in, release.version), youHave, notes, onBack = { showAll = false }) {
-                TextButton(onClick = { uri.openUri(release.pageUrl) }) { Text(stringResource(R.string.update_release_page)) }
+                if (release.pageUrl.startsWith("https://")) {
+                    TextButton(onClick = { runCatching { uri.openUri(release.pageUrl) } }) { Text(stringResource(R.string.update_release_page)) }
+                }
                 Spacer(Modifier.weight(1f))
                 actions()
             }

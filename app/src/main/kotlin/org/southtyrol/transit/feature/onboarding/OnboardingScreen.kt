@@ -118,7 +118,7 @@ object OnboardingGate {
         return current.copy(onboardingDone = true)
     }
 
-    private fun isFreshInstall(context: Context): Boolean {
+    private suspend fun isFreshInstall(context: Context): Boolean = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
         val info = runCatching {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 context.packageManager.getPackageInfo(context.packageName, PackageManager.PackageInfoFlags.of(0))
@@ -126,8 +126,8 @@ object OnboardingGate {
                 @Suppress("DEPRECATION")
                 context.packageManager.getPackageInfo(context.packageName, 0)
             }
-        }.getOrNull() ?: return true
-        return info.firstInstallTime == info.lastUpdateTime
+        }.getOrNull() ?: return@withContext true
+        info.firstInstallTime == info.lastUpdateTime
     }
 }
 
@@ -180,6 +180,14 @@ fun OnboardingScreen(viewModel: OnboardingViewModel = hiltViewModel()) {
     val step = OnboardingStep.entries[stepIndex]
     val next = { stepIndex = (stepIndex + 1).coerceAtMost(OnboardingStep.DONE.ordinal) }
     var hasLocation by remember { mutableStateOf(locationGranted(context)) }
+    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    androidx.compose.runtime.DisposableEffect(lifecycleOwner, context) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) hasLocation = locationGranted(context)
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
     val locationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
         hasLocation = result.values.any { it }
         next()
@@ -199,7 +207,11 @@ fun OnboardingScreen(viewModel: OnboardingViewModel = hiltViewModel()) {
             OnboardingStep.WELCOME -> WelcomeStep(onNext = next)
             OnboardingStep.LOCATION -> LocationStep(
                 granted = hasLocation,
-                onAllow = { if (hasLocation) next() else locationPermission.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)) },
+                onAllow = {
+                    val granted = locationGranted(context)
+                    hasLocation = granted
+                    if (granted) next() else locationPermission.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+                },
                 onNotNow = next,
             )
             OnboardingStep.NOTIFICATIONS -> NotificationsStep(
@@ -214,7 +226,7 @@ fun OnboardingScreen(viewModel: OnboardingViewModel = hiltViewModel()) {
             OnboardingStep.PREFERENCES -> PreferencesStep(prefs, viewModel, onNext = next)
             OnboardingStep.DONE -> DoneStep(
                 prefs = prefs,
-                hasLocation = hasLocation,
+                hasLocation = locationGranted(context),
                 notices = prefs.alertNotifications && Notifications.canPost(context),
                 timetableReady = info != null,
                 status = status,

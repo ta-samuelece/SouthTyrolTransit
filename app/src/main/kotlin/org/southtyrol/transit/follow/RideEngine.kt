@@ -45,7 +45,7 @@ class RideEngine @Inject constructor(
             // The timetable may still be downloading: try again until the run is there.
             while (base.value == null) {
                 base.value = try {
-                    trips.trip(ride.tripId, ride.serviceDate, language.current())?.takeIf { it.stops.isNotEmpty() }
+                    trips.trip(ride.tripId, ride.serviceDate, language.currentAsync())?.takeIf { it.stops.isNotEmpty() }
                 } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { null }
                 if (base.value == null) delay(LOAD_RETRY_MS)
             }
@@ -63,7 +63,7 @@ class RideEngine @Inject constructor(
                     lastLookup?.let { Duration.between(it, now) < LOOKUP_EVERY } != true
                 ) {
                     lastLookup = now
-                    ref = trips.findLiveRef(detail, language.current(), now)
+                    ref = trips.findLiveRef(detail, language.currentAsync(), now)
                 }
                 trips.liveTrip(ref)?.let { planner.value = it }
                 delay(POLL_MS)

@@ -101,6 +101,7 @@ data class UserSettings(
 /** The app language currently in effect (per-app locale or system), as a BCP-47 tag. */
 fun interface LanguageProvider {
     fun current(): String
+    suspend fun currentAsync(): String = current()
 }
 
 private val Context.settingsStore by preferencesDataStore("settings")

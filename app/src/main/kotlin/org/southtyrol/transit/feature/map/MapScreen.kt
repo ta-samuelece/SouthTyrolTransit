@@ -212,8 +212,8 @@ class MapViewModel @Inject constructor(
     /** Whether the camera follows the user; the locate button and the user's own camera moves change it ([FollowRules]). */
     private val _follow = MutableStateFlow(CameraFollow.NONE)
     val follow: StateFlow<CameraFollow> = _follow.asStateFlow()
-    /** Whether the map shows the user: from the start when location is allowed, else once the locate button got a fix. */
-    private val tracking = MutableStateFlow(location.hasPermission())
+    /** Whether the map shows the user: enabled dynamically when location permission is granted. */
+    private val tracking = MutableStateFlow(false)
 
     val prefs: StateFlow<UserSettings> = settings.settings.stateIn(viewModelScope, SharingStarted.Eagerly, UserSettings())
 
@@ -225,7 +225,7 @@ class MapViewModel @Inject constructor(
         viewModelScope.launch { _deadLayers.value = mobility.deadLayers() }
         viewModelScope.launch {
             combine(viewport.filterNotNull(), prefs, _deadLayers) { v, p, dead -> Triple(v, p, p.mobilityLayers - dead) }.debounce(400).collectLatest { (v, p, layers) ->
-                _stops.value = if (p.showStops && v.zoom >= 13.5) runCatching { map.stops(v.box, language.current()) }.getOrDefault(emptyList()) else emptyList()
+                _stops.value = if (p.showStops && v.zoom >= 13.5) runCatching { map.stops(v.box, language.currentAsync()) }.getOrDefault(emptyList()) else emptyList()
                 if (layers.isNotEmpty() && v.zoom >= 11) {
                     val result = mobility.points(v.box, layers)
                     _mobility.value = result.points
@@ -256,7 +256,7 @@ class MapViewModel @Inject constructor(
                 viewModelScope.launch {
                     val tripId = v.vehicle.tripId
                     val date = v.vehicle.startDate ?: java.time.LocalDate.now(org.southtyrol.transit.model.TransitZone)
-                    val detail = if (tripId == null) null else runCatching { trips.trip(tripId, date, language.current()) }.getOrNull()?.let { trips.merge(it, realtime.snapshot.value) }
+                    val detail = if (tripId == null) null else runCatching { trips.trip(tripId, date, language.currentAsync()) }.getOrNull()?.let { trips.merge(it, realtime.snapshot.value) }
                     _selection.update { s -> if (s is MapSelection.VehicleSel && s.vehicle.vehicle.id == v.vehicle.id) s.copy(trip = detail, loading = false) else s }
                 }
             }
@@ -282,8 +282,8 @@ class MapViewModel @Inject constructor(
         viewModelScope.launch {
             val now = Instant.now()
             val next = runCatching {
-                val (list, source) = departures.load(stop.id, false, now, language.current(), java.time.Duration.ofHours(2))
-                val live = if (source == org.southtyrol.transit.data.BoardSource.SCHEDULE) departures.liveOverlay(stop.id, now, false, language.current()) else null
+                val (list, source) = departures.load(stop.id, false, now, language.currentAsync(), java.time.Duration.ofHours(2))
+                val live = if (source == org.southtyrol.transit.data.BoardSource.SCHEDULE) departures.liveOverlay(stop.id, now, false, language.currentAsync()) else null
                 departures.merge(list, source, realtime.snapshot.value, alertState.value.alerts, false, now, live = live).departures.take(5)
             }.getOrDefault(emptyList())
             _selection.update { s -> if (s is MapSelection.StopSel && s.stop.id == stop.id) s.copy(departures = next) else s }
@@ -346,6 +346,16 @@ class MapViewModel @Inject constructor(
         }
     }
 
+    /** Re-reads location permission on start/resume: enables tracking if granted in Settings, clears stale dot if revoked. */
+    fun syncLocationPermission() {
+        val granted = location.hasPermission()
+        tracking.value = granted
+        if (!granted) {
+            _user.value = null
+            _follow.value = CameraFollow.NONE
+        }
+    }
+
     /**
      * While the map is on screen: moves the user's dot with every fix and turns its cone with the compass.
      * The camera stays where the user put it, unless the locate button made it follow.
@@ -403,11 +413,16 @@ fun MapScreen(navigator: Navigator, viewModel: MapViewModel = hiltViewModel(), s
     val snackbar = remember { SnackbarHostState() }
     val requestLocation = rememberLocationPermission { granted -> if (granted) viewModel.centerOnMe() else viewModel.locationDenied() }
 
-    LaunchedEffect(Unit) { viewModel.resumeCamera() }
+    androidx.compose.runtime.SideEffect(Unit) { viewModel.resumeCamera() }
     PollWhileVisible(20_000) { viewModel.poll() }
     // GPS and compass only while the map is visible; they stop in the background.
     val lifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(lifecycle) { lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) { viewModel.trackUser() } }
+    LaunchedEffect(lifecycle) {
+        lifecycle.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.STARTED) {
+            viewModel.syncLocationPermission()
+            viewModel.trackUser()
+        }
+    }
 
     val deniedText = stringResource(R.string.location_denied)
     val unavailableText = stringResource(R.string.location_unavailable)

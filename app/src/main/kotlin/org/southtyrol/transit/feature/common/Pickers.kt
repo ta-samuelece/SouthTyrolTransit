@@ -139,7 +139,7 @@ fun SavedStopsFlow(repo: SavedRepository, schedule: TransitScheduleDataSource, n
     SavedNamesFlow(repo, schedule, names).map { items ->
         items.filter { it.kind == SavedKind.STOP }.mapNotNull { item ->
             val point = item.place?.point?.takeIf { it.isValid }
-                ?: runCatching { schedule.stop(item.id, names.current())?.point }.getOrNull()?.takeIf { it.isValid }
+                ?: runCatching { schedule.stop(item.id, names.currentAsync())?.point }.getOrNull()?.takeIf { it.isValid }
             point?.let { Stop(item.id, item.label, it, stationKey = item.id) }
         }
     }
@@ -163,7 +163,7 @@ class StopSearchViewModel @Inject constructor(
                 if (query.length < 2) { _state.update { it.copy(results = emptyList(), loading = false, error = null) }; return@collectLatest }
                 _state.update { it.copy(loading = true) }
                 try {
-                    stops.search(query, language.current()).collect { results ->
+                    stops.search(query, language.currentAsync()).collect { results ->
                         _state.update { it.copy(results = results, loading = false, error = null) }
                     }
                 } catch (e: DataException) {
@@ -318,7 +318,7 @@ class MapPickerViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             viewport.debounce(300).collectLatest { v ->
-                _stops.value = if (v != null && v.zoom >= 13.5) runCatching { map.stops(v.box, language.current()) }.getOrDefault(emptyList()) else emptyList()
+                _stops.value = if (v != null && v.zoom >= 13.5) runCatching { map.stops(v.box, language.currentAsync()) }.getOrDefault(emptyList()) else emptyList()
             }
         }
     }
@@ -352,7 +352,7 @@ fun MapPickerDialog(
         MapContent(stops = loaded + extra, clusterStops = false, pois = listOfNotNull(user?.let { MapMarker("me", it, MarkerKind.USER) }))
     }
     val byId = remember(stops, saved) { (stops + saved).associateBy { it.id } }
-    LaunchedEffect(Unit) { viewModel.start(saved.firstOrNull()?.point) }
+    androidx.compose.runtime.SideEffect(Unit) { viewModel.start(saved.firstOrNull()?.point) }
     val requestLocation = rememberLocationPermission { granted -> if (granted) viewModel.locate() else viewModel.locationDenied() }
     val snackbar = remember { androidx.compose.material3.SnackbarHostState() }
     val deniedText = stringResource(R.string.location_denied)

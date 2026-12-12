@@ -4,10 +4,7 @@ package org.southtyrol.transit.feature.follow
 
 import android.Manifest
 import android.content.pm.PackageManager
-import android.os.Build
 import android.widget.Toast
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -66,14 +63,14 @@ fun StartFollowSheet(journey: Journey, onDismiss: () -> Unit, onStart: (useLocat
     fun launch(withLocation: Boolean) {
         if (!start(withLocation)) toast(R.string.follow_start_failed)
     }
-    val notifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+    val requestNotifications = org.southtyrol.transit.feature.common.rememberNotificationPermission(
+        stringResource(R.string.notifications_rationale_title),
+        stringResource(R.string.notifications_rationale_body),
+    ) { ok, _ ->
         if (!ok) toast(R.string.follow_notifications_denied)
         launch(useLocation)
     }
-    fun askNotifications() {
-        if (Build.VERSION.SDK_INT >= 33 && !granted(Manifest.permission.POST_NOTIFICATIONS)) notifications.launch(Manifest.permission.POST_NOTIFICATIONS)
-        else launch(useLocation)
-    }
+    fun askNotifications() = requestNotifications()
     val locationPermission = rememberLocationPermission { ok ->
         if (!ok) {
             useLocation = false
@@ -81,7 +78,7 @@ fun StartFollowSheet(journey: Journey, onDismiss: () -> Unit, onStart: (useLocat
         }
         askNotifications()
     }
-    val hasLocation = granted(Manifest.permission.ACCESS_FINE_LOCATION) || granted(Manifest.permission.ACCESS_COARSE_LOCATION)
+    fun hasLocation() = granted(Manifest.permission.ACCESS_FINE_LOCATION) || granted(Manifest.permission.ACCESS_COARSE_LOCATION)
 
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -124,7 +121,7 @@ fun StartFollowSheet(journey: Journey, onDismiss: () -> Unit, onStart: (useLocat
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)) {
                 TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.action_cancel)) }
                 Button(
-                    onClick = { if (useLocation && !hasLocation) locationPermission() else askNotifications() },
+                    onClick = { if (useLocation && !hasLocation()) locationPermission() else askNotifications() },
                     modifier = Modifier.heightIn(min = 48.dp),
                 ) {
                     Icon(Icons.Rounded.Navigation, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))

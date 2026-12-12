@@ -92,9 +92,9 @@ class ScheduleStore(
     private val importer: GtfsImporter = GtfsImporter(),
     private val ftpEnabled: Boolean = true,
 ) {
-    private val dir = File(context.filesDir, "schedule").apply { mkdirs() }
+    private val dir: File by lazy { File(context.filesDir, "schedule") }
     private val downloads = TransitHttp.forLargeDownloads(http)
-    private val pointer = File(dir, "active")
+    private val pointer: File by lazy { File(dir, "active") }
     private val lock = Mutex()
     private val openLock = Any()
 
@@ -276,6 +276,7 @@ class ScheduleStore(
         // The same feed is imported again only when the importer itself has changed since.
         val previous = loadInfo()
         if (previous?.hash == hash && previous.importerVersion >= GtfsImporter.VERSION) { _status.value = ScheduleStatus.UpToDate; return@withContext false }
+        dir.mkdirs()
         val name = "schedule-${UUID.randomUUID()}.db"
         val target = File(dir, name)
         try {
@@ -367,6 +368,7 @@ class ScheduleStore(
     }
 
     private fun activate(name: String) {
+        dir.mkdirs()
         val tmp = File(dir, "active.tmp")
         tmp.writeText(name)
         if (!tmp.renameTo(pointer)) {

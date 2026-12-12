@@ -12,11 +12,11 @@ import kotlinx.coroutines.launch
 @HiltAndroidApp
 class TransitApplication : Application(), Configuration.Provider {
     @Inject lateinit var workerFactory: HiltWorkerFactory
-    @Inject lateinit var backgroundWork: BackgroundWork
-    @Inject lateinit var settings: org.southtyrol.transit.data.SettingsRepository
-    @Inject lateinit var scheduleStore: org.southtyrol.transit.data.ScheduleStore
-    @Inject lateinit var userDao: org.southtyrol.transit.data.UserDao
-    @Inject lateinit var efa: org.southtyrol.transit.data.EfaClient
+    @Inject lateinit var backgroundWork: dagger.Lazy<BackgroundWork>
+    @Inject lateinit var settings: dagger.Lazy<org.southtyrol.transit.data.SettingsRepository>
+    @Inject lateinit var scheduleStore: dagger.Lazy<org.southtyrol.transit.data.ScheduleStore>
+    @Inject lateinit var userDao: dagger.Lazy<org.southtyrol.transit.data.UserDao>
+    @Inject lateinit var efa: dagger.Lazy<org.southtyrol.transit.data.EfaClient>
 
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder().setWorkerFactory(workerFactory).build()
@@ -33,13 +33,14 @@ class TransitApplication : Application(), Configuration.Provider {
             // thread, since every icon check is a call into the package manager.
             org.southtyrol.transit.ui.AppIcons.reconcile(this@TransitApplication)
             syncBackupState()
-            backgroundWork.scheduleTimetableRefresh(
-                allowMetered = settings.current().scheduleOnMetered,
-                initialSync = scheduleStore.activeName() == null,
+            val store = scheduleStore.get()
+            backgroundWork.get().scheduleTimetableRefresh(
+                allowMetered = settings.get().current().scheduleOnMetered,
+                initialSync = store.activeName() == null,
             )
             // A timetable imported before the German-name fill existed (or while offline) gets it now;
             // once done for a timetable this is a single meta lookup.
-            runCatching { scheduleStore.fillStopNames { efa.regionStopNames("de") } }
+            runCatching { store.fillStopNames { efa.get().regionStopNames("de") } }
         }
     }
 
@@ -49,15 +50,16 @@ class TransitApplication : Application(), Configuration.Provider {
      * carries it.
      */
     private suspend fun syncBackupState() {
+        val prefs = settings.get()
         val marker = org.southtyrol.transit.data.RestoreCleanup.marker(noBackupFilesDir)
         if (marker.exists()) {
-            org.southtyrol.transit.data.RestoreCleanup.apply(settings, userDao)
-            val icon = org.southtyrol.transit.ui.AppIcon.entries.firstOrNull { it.name == settings.current().appIcon }
+            org.southtyrol.transit.data.RestoreCleanup.apply(prefs, userDao.get())
+            val icon = org.southtyrol.transit.ui.AppIcon.entries.firstOrNull { it.name == prefs.current().appIcon }
             if (icon != null && icon != org.southtyrol.transit.ui.AppIcons.current(this)) org.southtyrol.transit.ui.AppIcons.set(this, icon)
             marker.delete()
         } else {
             val icon = org.southtyrol.transit.ui.AppIcons.current(this).name
-            if (settings.current().appIcon != icon) settings.setAppIcon(icon)
+            if (prefs.current().appIcon != icon) prefs.setAppIcon(icon)
         }
     }
 }

@@ -355,7 +355,7 @@ internal fun rememberJourneyMap(journey: Journey, legRuns: Map<Int, TripDetail>,
             vehicles = vehicles + riding,
             lines = ahead + progress.flatMap { it.second.lines },
             clusterStops = false,
-            stopLabels = StopLabels.ALWAYS,
+            stopLabels = StopLabels.ZOOMED,
         )
     }
     // An approaching vehicle is still before the boarding stop, so outside the journey's own bounds:

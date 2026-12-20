@@ -43,10 +43,13 @@ status: stable
   use two stretchable 9-patch images per theme registered on style load (`MarkerImages.stopChip`,
   `iconTextFit = BOTH`), variable-anchored (`left`/`right`/`top`/`bottom`) with collision avoidance
   (`textAllowOverlap = false`, `iconAllowOverlap = false`), and `symbolSortKey` prioritizing selected,
-  saved, station disc, regular, then passed stops. `MapContent.stopLabels` (`StopLabels.OFF`,
-  `ZOOMED` from `STOP_LABEL_ZOOM = 15f`, `ALWAYS` from zoom 0) toggles visibility and `minZoom` in its
-  own effect without rebuilding features. Embedded route maps (Trip, Line, Stop, Journey, Follow) pass
-  `ALWAYS`; `MapScreen` passes `ZOOMED` when `showStops && showStopLabels` (default `true`, persisted
+  saved, station disc, regular, then passed stops. Chip and text are lifted 0.5 dp (`STOP_CHIP_LIFT`,
+  `textTranslate`/`iconTranslate`): MapLibre sets glyphs that far below the text box's centre, which left
+  side-anchored chips visibly low against the dot. `MapContent.stopLabels` (`StopLabels.OFF`, or
+  `ZOOMED` from `STOP_LABEL_ZOOM = 15f`) toggles visibility and `minZoom` in its own effect without
+  rebuilding features. Embedded route maps (Trip, Line, Stop, Journey, Follow) pass `ZOOMED` too - an
+  `ALWAYS` mode from zoom 0 left collision survivors scattered over zoomed-out route maps and was
+  removed on 2026-12-20; `MapScreen` passes `ZOOMED` when `showStops && showStopLabels` (default `true`, persisted
   in `UserSettings.showStopLabels` and toggled in `MapLayersSheet` and Settings > Map, disabled when
   `showStops` is off). Tap hit-testing includes the chip layers after vehicles, POIs, discs and dots.
   GTFS has no city-bus route type, so from the timetable every bus stop is `BUS`.

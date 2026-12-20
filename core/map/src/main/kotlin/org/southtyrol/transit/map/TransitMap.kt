@@ -59,8 +59,8 @@ data class UserLocation(val point: Point, val accuracyMeters: Float? = null, val
 @Immutable
 data class MapPolyline(val id: String, val points: List<Point>, val color: Long, val widthDp: Float = 5f, val dashed: Boolean = false, val opacity: Float = 1f)
 
-/** When stop name chips appear beside stop dots on the map. */
-enum class StopLabels { OFF, ZOOMED, ALWAYS }
+/** Whether stop name chips appear beside stop dots: never, or from [STOP_LABEL_ZOOM] on every map. */
+enum class StopLabels { OFF, ZOOMED }
 
 @Immutable
 data class MapContent(

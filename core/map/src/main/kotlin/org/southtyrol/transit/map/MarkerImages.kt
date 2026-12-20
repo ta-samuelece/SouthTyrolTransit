@@ -82,7 +82,7 @@ internal fun MapMarker.isDiscStop(): Boolean = kind == MarkerKind.STOP && mode i
 /** From this zoom train and ropeway stations are discs with their icon; below it, dots with a heavier ring. */
 internal const val STOP_DISC_ZOOM = 15f
 
-/** From this zoom stop name chips appear on the main map (matching station discs and alert marks). */
+/** From this zoom stop name chips appear, on every map (matching station discs and alert marks). */
 internal const val STOP_LABEL_ZOOM = 15f
 
 /** Content padding rectangle for a stretchable 9-patch image, in bitmap pixels. */

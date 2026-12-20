@@ -308,7 +308,7 @@ fun LineScreen(navigator: Navigator, key: String) {
                             vehicles = vehicles.map { v -> MapMarker("v:" + v.id, v.point, MarkerKind.VEHICLE, line.name, line.mode, color, v.bearing, stale = FreshnessPolicy.vehicle(v.timestamp, now) == Freshness.STALE) },
                             lines = shapeLines,
                             clusterStops = false,
-                            stopLabels = StopLabels.ALWAYS,
+                            stopLabels = StopLabels.ZOOMED,
                         )
                     }
                     val camera = remember(variant, state.selected) { CameraRequest.Fit(variant?.shape.orEmpty(), key = state.selected) }

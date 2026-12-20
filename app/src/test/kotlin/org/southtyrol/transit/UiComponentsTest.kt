@@ -384,4 +384,62 @@ class UiComponentsTest {
         }
         compose.onNodeWithText("Stop labels").performScrollTo().assertIsDisplayed().assertIsNotEnabled()
     }
+
+    @Test fun flyoutBlurTokensToggleTranslucentSurfaceAndWindowRadii() {
+        val base = androidx.compose.ui.graphics.Color(0xFFE3EAE7)
+        val blurredColor = org.southtyrol.transit.design.flyoutContainerColor(base, blurred = true)
+        assertEquals(base.copy(alpha = org.southtyrol.transit.design.FlyoutBlur.SurfaceAlpha), blurredColor)
+        assertEquals(org.southtyrol.transit.design.FlyoutBlur.SurfaceAlpha, blurredColor.alpha, 0.005f)
+        assertEquals(base, org.southtyrol.transit.design.flyoutContainerColor(base, blurred = false))
+
+        val shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp)
+        val blurredDialog = org.southtyrol.transit.design.flyoutDialogProperties(windowShape = shape, usePlatformDefaultWidth = false, blurred = true)
+        assertEquals(org.southtyrol.transit.design.FlyoutBlur.BackdropRadius, blurredDialog.blurBehindRadius)
+        assertEquals(org.southtyrol.transit.design.FlyoutBlur.SurfaceBlurRadius, blurredDialog.backgroundBlurRadius)
+        assertEquals(org.southtyrol.transit.design.FlyoutBlur.ScrimAlpha, blurredDialog.scrimAlpha, 0.001f)
+        assertEquals(shape, blurredDialog.windowShape)
+        assertFalse(blurredDialog.usePlatformDefaultWidth)
+
+        val fallbackDialog = org.southtyrol.transit.design.flyoutDialogProperties(windowShape = shape, blurred = false)
+        assertEquals(0.dp, fallbackDialog.blurBehindRadius)
+        assertEquals(0.dp, fallbackDialog.backgroundBlurRadius)
+        assertTrue(fallbackDialog.scrimAlpha.isNaN())
+        assertEquals(null, fallbackDialog.windowShape)
+
+        val blurredPopup = org.southtyrol.transit.design.flyoutPopupProperties(blurred = true)
+        assertEquals(org.southtyrol.transit.design.FlyoutBlur.BackdropRadius, blurredPopup.blurBehindRadius)
+        assertEquals(org.southtyrol.transit.design.FlyoutBlur.PopupScrimAlpha, blurredPopup.scrimAlpha, 0.001f)
+
+        val fallbackPopup = org.southtyrol.transit.design.flyoutPopupProperties(blurred = false)
+        assertEquals(0.dp, fallbackPopup.blurBehindRadius)
+        assertTrue(fallbackPopup.scrimAlpha.isNaN())
+    }
+
+    @Test fun flyoutInnerColorSchemeMakesOnlySurfaceContainersTranslucent() {
+        val scheme = androidx.compose.material3.lightColorScheme()
+        val inner = org.southtyrol.transit.design.flyoutInnerColorScheme(scheme)
+        val alpha = org.southtyrol.transit.design.FlyoutBlur.InnerSurfaceAlpha
+        listOf(
+            scheme.surfaceContainerLowest to inner.surfaceContainerLowest,
+            scheme.surfaceContainerLow to inner.surfaceContainerLow,
+            scheme.surfaceContainer to inner.surfaceContainer,
+            scheme.surfaceContainerHigh to inner.surfaceContainerHigh,
+            scheme.surfaceContainerHighest to inner.surfaceContainerHighest,
+        ).forEach { (opaque, translucent) -> assertEquals(opaque.copy(alpha = alpha), translucent) }
+        assertEquals(scheme.primary, inner.primary)
+        assertEquals(scheme.surface, inner.surface)
+        assertEquals(scheme.secondaryContainer, inner.secondaryContainer)
+    }
+
+    @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+    @Test fun transitModalBottomSheetRendersContent() {
+        compose.setContent {
+            TransitTheme(dynamicColor = false) {
+                org.southtyrol.transit.design.TransitModalBottomSheet(onDismissRequest = {}) {
+                    androidx.compose.material3.Text("Sheet content")
+                }
+            }
+        }
+        compose.onNodeWithText("Sheet content").assertIsDisplayed()
+    }
 }

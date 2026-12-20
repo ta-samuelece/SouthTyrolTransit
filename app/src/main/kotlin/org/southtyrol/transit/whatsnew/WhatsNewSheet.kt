@@ -51,10 +51,10 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
+import org.southtyrol.transit.design.TransitModalBottomSheet
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -242,7 +242,7 @@ fun WhatsNewReadSheet(onDismiss: () -> Unit, heroTitle: String? = null, viewMode
         Spacer(Modifier.weight(1f))
         Button(onClick = close) { Text(stringResource(R.string.update_got_it)) }
     }
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
+    TransitModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         if (showAll) {
             WhatsNewAllChanges(stringResource(R.string.update_whats_new_in, version), null, loaded.notes, onBack = { showAll = false }, footer = footer)
         } else {

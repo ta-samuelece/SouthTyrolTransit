@@ -256,7 +256,7 @@ fun SettingsScreen(navigator: Navigator, viewModel: SettingsViewModel = hiltView
             stringResource(R.string.map_type), MapBase.entries, prefs.mapBase,
             { stringResource(mapBaseLabel(it)) }, { viewModel.mapBase(it); dismiss() }, dismiss,
         )
-        CHOICE_ICON -> androidx.compose.material3.ModalBottomSheet(onDismissRequest = dismiss) {
+        CHOICE_ICON -> org.southtyrol.transit.design.TransitModalBottomSheet(onDismissRequest = dismiss) {
             Column(Modifier.padding(start = 24.dp, end = 24.dp, bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(R.string.settings_app_icon), style = MaterialTheme.typography.titleLarge)
                 AppIconPicker(icon, onPicked = viewModel::appIcon)

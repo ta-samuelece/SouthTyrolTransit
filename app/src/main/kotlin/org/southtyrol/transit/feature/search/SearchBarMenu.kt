@@ -82,6 +82,9 @@ import kotlinx.coroutines.launch
 import org.southtyrol.transit.R
 import org.southtyrol.transit.data.SettingsRepository
 import org.southtyrol.transit.data.ThemeMode
+import org.southtyrol.transit.design.flyoutBorder
+import org.southtyrol.transit.design.flyoutContainerColor
+import org.southtyrol.transit.design.flyoutOverlayScrimColor
 import org.southtyrol.transit.di.AppLanguage
 import org.southtyrol.transit.ui.Navigator
 import javax.inject.Inject
@@ -163,18 +166,19 @@ fun SearchBarMenu(navigator: Navigator, opensUp: Boolean, anchor: Rect, onClose:
     val closeButton: @Composable () -> Unit = { MarkButton({ progress }, stringResource(R.string.map_menu_close), onClick = ::dismiss) }
     Box(Modifier.fillMaxSize()) {
         // The rest of the map: a tap there closes the menu instead of reaching the map.
-        Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { dismiss() } })
+        Box(Modifier.fillMaxSize().background(flyoutOverlayScrimColor(active = expanded)).pointerInput(Unit) { detectTapGestures { dismiss() } })
         AtAnchor(anchor, opensUp) {
             if (opensUp) {
                 FloatingActionButtonMenu(expanded = expanded, button = closeButton, horizontalAlignment = Alignment.End) {
                     items.forEach { item ->
+                        val opaque = item.container()
                         FloatingActionButtonMenuItem(
                             onClick = item.onClick,
                             text = { Text(item.label) },
                             icon = { MenuIcon(item.icon) },
                             modifier = Modifier.menuItemSemantics(item),
-                            containerColor = item.container(),
-                            contentColor = contentColorFor(item.container()),
+                            containerColor = flyoutContainerColor(opaque),
+                            contentColor = contentColorFor(opaque),
                         )
                     }
                 }
@@ -315,8 +319,13 @@ private fun MarkButton(progress: () -> Float, label: String, onClick: () -> Unit
 private fun MenuPill(item: MenuItem) {
     val container = item.container()
     Surface(
-        onClick = item.onClick, shape = RoundedCornerShape(28.dp), color = container, contentColor = contentColorFor(container),
-        shadowElevation = 3.dp, modifier = Modifier.menuItemSemantics(item),
+        onClick = item.onClick,
+        shape = RoundedCornerShape(28.dp),
+        color = flyoutContainerColor(container),
+        contentColor = contentColorFor(container),
+        border = flyoutBorder(),
+        shadowElevation = 3.dp,
+        modifier = Modifier.menuItemSemantics(item),
     ) {
         Row(Modifier.height(56.dp).padding(start = 16.dp, end = 24.dp), verticalAlignment = Alignment.CenterVertically) {
             MenuIcon(item.icon)

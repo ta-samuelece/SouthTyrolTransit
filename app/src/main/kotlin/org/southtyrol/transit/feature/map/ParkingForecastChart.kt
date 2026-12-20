@@ -32,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -111,18 +112,21 @@ fun ParkingForecastCard(f: ParkingForecast, modifier: Modifier = Modifier) {
             }
 
             val line = colors.outline
+            // Where the "Full" label starts: the line stops there rather than being hidden behind a
+            // background, which a translucent (frosted) card would let through.
+            var labelWidth by remember { mutableIntStateOf(0) }
             // The dashed "Full" line, drawn behind the bars (no node of its own), its dash built once per size.
             Box(
                 Modifier.fillMaxWidth().height(BarHeight + 12.dp).drawWithCache {
                     val dash = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx()))
                     val y = 12.dp.toPx()
-                    onDrawBehind { drawLine(line, Offset(0f, y), Offset(size.width, y), strokeWidth = 1.5.dp.toPx(), pathEffect = dash) }
+                    onDrawBehind { drawLine(line, Offset(0f, y), Offset(size.width - labelWidth, y), strokeWidth = 1.5.dp.toPx(), pathEffect = dash) }
                 },
             ) {
                 Text(
                     stringResource(R.string.parking_forecast_full_line, f.capacity),
                     style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant,
-                    modifier = Modifier.align(Alignment.TopEnd).background(colors.surfaceContainer).padding(start = 4.dp),
+                    modifier = Modifier.align(Alignment.TopEnd).onSizeChanged { labelWidth = it.width }.padding(start = 4.dp),
                 )
                 Row(
                     Modifier.align(Alignment.BottomStart).fillMaxWidth().height(BarHeight),

@@ -198,6 +198,16 @@ Settled on 2026-10-13 after a review of every screen against the Expressive guid
   `SettingsScreens.kt`); a tap applies and closes, swiping away or Back keeps the setting, there is no
   Cancel. No setting opens a centred dialog. **Filter chips are for
   multi-select filters only** (map layers, Plan's transport modes).
+- **Every flyout is frosted** (`core/designsystem/.../design/FlyoutBlur.kt`, 2026-12-20; design-system
+  card `Flyout`, tokens `opacity-flyout-*`, `opacity-popup-scrim`, `size-flyout-blur`,
+  `size-dialog-blur`). A new sheet uses `TransitModalBottomSheet`, never `ModalBottomSheet`; a dialog
+  passes `flyoutDialogProperties()` and wraps its content in `FlyoutSurfaces`; a menu or popup passes
+  `flyoutPopupProperties()`, `flyoutContainerColor(...)` and `flyoutBorder()`. Inside, the
+  surface-container roles are 50% alpha, so never hide a line behind a label's background (it shows
+  through): stop the line short, as `ParkingForecastChart` does. `isFlyoutBlurEnabled()` is false below
+  API 31, on Battery Saver and with "Reduce blur effects", and then everything is opaque as before, so
+  check both looks. A sheet whose content can outgrow a short screen opens with
+  `skipPartiallyExpanded = true` and scrolls (`MapLayersSheet`).
 - Unselected `ConnectedToggleGroup` buttons default to `surfaceContainer`. On a surface of that colour
   they vanish: pass `uncheckedContainerColor` (the Settings theme group uses `surfaceContainerHighest`;
   the planner's routing options, inside the top lip, use `surface`). The `ToggleButtonDefaults` colour

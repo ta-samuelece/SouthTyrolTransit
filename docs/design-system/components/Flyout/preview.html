@@ -1,0 +1,37 @@
+<!-- @dsCard group="Structure" height=420 width=760 subtitle="Static web rendition" -->
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Flyout</title></head>
+<body>
+<div class="stt-row" style="align-items: flex-start; gap: var(--space-16)">
+  <div class="stt-flyout-demo" aria-label="Frosted bottom sheet over the map">
+    <div class="stt-flyout-demo__page" aria-hidden="true">
+      <span class="stt-badge stt-badge--bus">201</span>
+      <span class="stt-badge stt-badge--bus">211</span>
+      <span class="stt-badge stt-badge--bus">10A</span>
+    </div>
+    <div class="stt-flyout-demo__scrim"></div>
+    <section class="stt-flyout stt-flyout--sheet" aria-label="Map layers">
+      <div class="stt-update__handle"></div>
+      <div class="stt-flyout__title">Map layers</div>
+      <div class="stt-flyout__inner">Stops</div>
+      <div class="stt-flyout__inner">Stop names</div>
+      <div class="stt-flyout__inner">Vehicles</div>
+    </section>
+  </div>
+  <div class="stt-flyout-demo" aria-label="Frosted menu over the map">
+    <div class="stt-flyout-demo__page" aria-hidden="true">
+      <span class="stt-badge stt-badge--bus">201</span>
+      <span class="stt-badge stt-badge--bus">211</span>
+      <span class="stt-badge stt-badge--bus">10A</span>
+    </div>
+    <div class="stt-flyout-demo__scrim stt-flyout-demo__scrim--popup"></div>
+    <section class="stt-flyout stt-flyout--menu" role="menu" aria-label="Place options">
+      <div class="stt-flyout__item" role="menuitem"><span class="stt-icon" aria-hidden="true">edit</span>Rename</div>
+      <div class="stt-flyout__item" role="menuitem"><span class="stt-icon" aria-hidden="true">edit_location_alt</span>Change location</div>
+      <div class="stt-flyout__item" role="menuitem"><span class="stt-icon" aria-hidden="true">arrow_upward</span>Move up</div>
+    </section>
+  </div>
+</div>
+</body>
+</html>

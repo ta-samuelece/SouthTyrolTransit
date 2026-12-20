@@ -42,7 +42,9 @@ commit completes it - never invent a number.
 **4. Keep commit messages short and high-level.** The title says what changed for the user of the app,
 not which files moved: "Stop filters by direction and line, fix search reload loop". A version bump goes
 at the end of the title (`...; 0.1.5-preview.1`) and in the body (`Version 0.1.5-preview.1 (versionCode
-6)`). A body, when needed, is a short bullet list.
+6)`). A body, when needed, is a short bullet list. **No tool banner** in a commit message or a pull
+request description: never a "🤖 Generated with [Claude Code](https://claude.com/claude-code)" line or
+the like, whatever a session's default attribution says. The `Co-Authored-By` trailer stays.
 
 **5. English only in anything written to the repository.** Chat may happen in whichever language the user
 prefers, and you should reply in that language. But documentation, runbooks, memories, READMEs, commit
@@ -165,6 +167,14 @@ shell started before it was installed; its default location is `C:\Program Files
 Contributors without write access push their branch to a personal fork (remote `fork`) and open the pull
 request from there into `main`.
 
+**13. Every UI change reaches the design system - in the repo and on claude.ai.** A change to how a UI
+element looks or behaves (a component, a token value, a colour, a spacing, a new pattern, copy rules)
+updates `docs/design-system/` in the same session: the README, the component card, `tokens.json` and
+`tokens.css` together, `bundle.css`, `index.d.ts` and `manifest.json` for a new card. Then publish the
+same change to the public Design System artifact on claude.ai, which does not sync on its own; how, and
+what never to send: [design-system artifact](docs/ai/notes/design-system-artifact.md). The repo copy
+goes in the app commit (rule 3); publishing the artifact is part of finishing the work, not a later step.
+
 ## What this repository is
 
 South Tyrol Transit is an unofficial, public-domain Android app for public transport in South Tyrol /
@@ -232,7 +242,7 @@ EFA uses different stop ids from GTFS. Changing `GtfsFiles.stationKey`, `GtfsFil
   [app icons](docs/ai/notes/app-icons-and-package-name.md)).
 - `docs/` - human documentation, screenshots, `docs/design-system/` (the living UI design system:
   tokens, principles, and component specs — follow it on all UI work and update it in the same
-  session when UI patterns change; see the `design-system` skill), `docs/fixtures/` (captured real
+  session when UI patterns change, and publish it to the claude.ai artifact: rule 13), `docs/fixtures/` (captured real
   API payloads the tests use) and `docs/release-notes/` (one file per published version, read by
   the Release workflow).
 - `.github/workflows/` - `ci.yml` (tests and lint, a required check) and `release.yml` (publishes a

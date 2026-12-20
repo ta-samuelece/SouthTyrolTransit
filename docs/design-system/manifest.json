@@ -12,6 +12,8 @@
     "components/CycleButton/README.md",
     "components/DelayLabel/README.md",
     "components/DepartureRow/README.md",
+    "components/FloatingNavPill/README.md",
+    "components/Flyout/README.md",
     "components/FreshnessIndicator/README.md",
     "components/InfoPill/README.md",
     "components/JourneyStrip/README.md",
@@ -76,6 +78,16 @@
       "name": "DepartureRow",
       "group": "Boards",
       "summary": "One departure in a grouped list: line badge, destination with platform and delay, and the countdown on the right."
+    },
+    {
+      "name": "FloatingNavPill",
+      "group": "Structure",
+      "summary": "The optional floating navigation bar: one 64px surface-container-high pill holding Plan, Map and Alerts, labels always shown, hovering 12px above the gesture bar."
+    },
+    {
+      "name": "Flyout",
+      "group": "Structure",
+      "summary": "Sheets, dialogs and menus as frosted glass: an 86% surface over a 12px blur of the page, lighter scrims, see-through cards inside; opaque where the system does not blur."
     },
     {
       "name": "FreshnessIndicator",

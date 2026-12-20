@@ -351,7 +351,7 @@ private fun TripContent(
                 )
             } ?: listOf(MapPolyline("trip", routeLine, color)),
             clusterStops = false,
-            stopLabels = StopLabels.ALWAYS,
+            stopLabels = StopLabels.ZOOMED,
         )
     }
     val camera = remember(detail.trip.id) { CameraRequest.Fit(routeLine) }

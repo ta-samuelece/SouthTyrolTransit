@@ -340,10 +340,6 @@ internal fun MapLibreTransitMap(
                     layer.minZoom = STOP_LABEL_ZOOM
                     layer.setProperties(PropertyFactory.visibility(Property.VISIBLE))
                 }
-                StopLabels.ALWAYS -> {
-                    layer.minZoom = 0f
-                    layer.setProperties(PropertyFactory.visibility(Property.VISIBLE))
-                }
             }
         }
     }
@@ -867,6 +863,13 @@ private fun addStopLayers(style: Style, source: String, dotLayer: String, discLa
                 PropertyFactory.iconOpacity(base),
                 PropertyFactory.textOpacity(base),
                 PropertyFactory.symbolSortKey(sortKey),
+                // MapLibre sets glyphs slightly below the text box's centre; lift chip and text together
+                // so a left- or right-anchored chip is centred on the stop dot.
+                PropertyFactory.textTranslate(STOP_CHIP_LIFT),
+                PropertyFactory.iconTranslate(STOP_CHIP_LIFT),
             ),
     )
 }
+
+/** Upward shift (dp) of stop name chips, measured on device: about half a dp of glyph baseline offset. */
+private val STOP_CHIP_LIFT = arrayOf(0f, -0.5f)

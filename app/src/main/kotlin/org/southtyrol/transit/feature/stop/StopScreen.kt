@@ -139,7 +139,7 @@ fun StopContent(viewModel: StopViewModel, navigator: Navigator, modifier: Modifi
                 MapMarker(it.id, it.point, MarkerKind.STOP, label = platformLabels[i], selected = direction?.platformIds?.contains(it.id) ?: true)
             },
             clusterStops = false,
-            stopLabels = StopLabels.ALWAYS,
+            stopLabels = StopLabels.ZOOMED,
         )
     }
     val camera = remember(points) { CameraRequest.Fit(points + points.take(1)) }

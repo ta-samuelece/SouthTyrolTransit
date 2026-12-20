@@ -20,6 +20,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
@@ -362,7 +363,7 @@ class UiComponentsTest {
                 )
             }
         }
-        compose.onNodeWithText("Stop labels").assertIsDisplayed().assertIsEnabled().performClick()
+        compose.onNodeWithText("Stop labels").performScrollTo().assertIsDisplayed().assertIsEnabled().performClick()
         assertEquals(false, toggledTo)
     }
 
@@ -381,6 +382,6 @@ class UiComponentsTest {
                 )
             }
         }
-        compose.onNodeWithText("Stop labels").assertIsDisplayed().assertIsNotEnabled()
+        compose.onNodeWithText("Stop labels").performScrollTo().assertIsDisplayed().assertIsNotEnabled()
     }
 }

@@ -59,7 +59,22 @@ opens a sheet (`NoticeSheet` in `app/.../feature/journey/JourneyDetailScreen.kt`
 - otherwise every candidate (`LINE`), else `NONE`; input order is kept.
 
 Route and trip ids come from `JourneyLiveViewModel.legRuns`, so without the timetable only EFA alerts
-(`lineNames`) can match. The sheet shows the cards expanded (`AlertCard(initiallyExpanded = true)`).
+(`lineNames`) can match. The sheet delegates to the shared `AlertSheet` in
+`app/src/main/kotlin/org/southtyrol/transit/feature/common/Common.kt`, which shows the cards expanded
+(`AlertCard(initiallyExpanded = true)`).
+
+# Alert notification flyout
+
+Tapping an alert notification opens the same `AlertSheet` on the Alerts tab:
+
+- `AlertCheckWorker` attaches `Notifications.openAlertIntent`, which wraps `MainActivity.openAlertIntent`
+  with a distinct `southtyroltransit://alert/<id>` data URI so concurrent notifications keep separate
+  `PendingIntent`s.
+- The intent carries the alert's primary id, all merged ids (`allIds`), and a JSON snapshot encoded by
+  `Codec.alert` with `trips` stripped (omitted if it exceeds `MainActivity.MAX_ALERT_SNAPSHOT_CHARS`).
+- `TransitApp` switches to `TopLevel.ALERTS` and hands the `OpenedAlert` to `AlertsScreen`, which matches
+  live alerts by any id in `allIds` (`findOpenedAlert`) and falls back to the snapshot if the live alert
+  is absent or not yet loaded, resolving line badges and stop names via `AlertsViewModel.scopeFor`.
 
 # Freshness, errors and cache
 

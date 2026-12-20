@@ -5,11 +5,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CloudDownload
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import org.southtyrol.transit.design.flyoutContainerColor
+import org.southtyrol.transit.design.flyoutDialogProperties
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -110,5 +113,7 @@ fun TimetablePrompt(blocked: Boolean, viewModel: TimetablePromptViewModel = hilt
         },
         confirmButton = { Button(onClick = viewModel::download) { Text(stringResource(R.string.timetable_download)) } },
         dismissButton = { TextButton(onClick = viewModel::later) { Text(stringResource(R.string.update_later)) } },
+        containerColor = flyoutContainerColor(AlertDialogDefaults.containerColor),
+        properties = flyoutDialogProperties(windowShape = AlertDialogDefaults.shape),
     )
 }

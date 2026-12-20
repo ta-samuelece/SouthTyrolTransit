@@ -18,8 +18,8 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
+import org.southtyrol.transit.design.TransitModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -107,7 +107,7 @@ fun LicensesScreen(navigator: Navigator) {
 @Composable
 private fun LicenseSheet(library: Library, onDismiss: () -> Unit) {
     val uri = LocalUriHandler.current
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    TransitModalBottomSheet(onDismissRequest = onDismiss) {
         Column(
             Modifier.padding(horizontal = 24.dp).padding(bottom = 32.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(8.dp),

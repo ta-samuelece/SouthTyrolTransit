@@ -57,7 +57,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Surface
@@ -109,6 +108,7 @@ import org.southtyrol.transit.design.Format
 import org.southtyrol.transit.design.SectionHeader
 import org.southtyrol.transit.design.StatusBanner
 import org.southtyrol.transit.design.TransitLoading
+import org.southtyrol.transit.design.TransitModalBottomSheet
 import org.southtyrol.transit.design.icon
 import org.southtyrol.transit.di.NamesLanguage
 import org.southtyrol.transit.model.DataError
@@ -274,7 +274,7 @@ fun PlaceSearchSheet(
         viewModel.reset()
         runCatching { focus.requestFocus() }
     }
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    TransitModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.padding(horizontal = 16.dp)) {
             val field = rememberQueryFieldState(state.query, viewModel::query)
             OutlinedTextField(
@@ -370,7 +370,7 @@ fun PlaceEditorSheet(place: Place, existing: SavedItem?, onDismiss: () -> Unit, 
     val homeLabel = stringResource(R.string.place_home)
     val workLabel = stringResource(R.string.place_work)
     val fixed = existing?.isHomeOrWork == true
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    TransitModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(
             Modifier.padding(start = 16.dp, end = 16.dp, bottom = 24.dp).verticalScroll(rememberScrollState()).imePadding(),
             verticalArrangement = Arrangement.spacedBy(16.dp),

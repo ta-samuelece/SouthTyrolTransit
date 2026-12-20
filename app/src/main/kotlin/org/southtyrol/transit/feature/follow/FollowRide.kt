@@ -13,11 +13,14 @@ import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material.icons.rounded.Podcasts
 import androidx.compose.material.icons.rounded.PushPin
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import org.southtyrol.transit.design.flyoutContainerColor
+import org.southtyrol.transit.design.flyoutDialogProperties
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -138,6 +141,8 @@ fun rememberRideFollower(onStarted: (RideSession) -> Unit = {}, viewModel: Follo
             dismissButton = {
                 TextButton(onClick = { pending = null }) { Text(stringResource(R.string.ride_replace_keep)) }
             },
+            containerColor = flyoutContainerColor(AlertDialogDefaults.containerColor),
+            properties = flyoutDialogProperties(windowShape = AlertDialogDefaults.shape),
         )
     }
 

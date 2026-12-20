@@ -46,7 +46,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Surface
@@ -64,6 +63,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -102,6 +102,9 @@ import org.southtyrol.transit.design.Format
 import org.southtyrol.transit.design.ModeGlyph
 import org.southtyrol.transit.design.StatusBanner
 import org.southtyrol.transit.design.TransitLoading
+import org.southtyrol.transit.design.TransitModalBottomSheet
+import org.southtyrol.transit.design.flyoutContainerColor
+import org.southtyrol.transit.design.flyoutDialogProperties
 import org.southtyrol.transit.di.NamesLanguage
 import org.southtyrol.transit.di.NamesLanguageProvider
 import org.southtyrol.transit.map.CameraRequest
@@ -184,7 +187,7 @@ fun StopSearchSheet(onPick: (Stop) -> Unit, onDismiss: () -> Unit, viewModel: St
     var mapOpen by rememberSaveable { mutableStateOf(false) }
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    TransitModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.padding(horizontal = 16.dp)) {
             val field = rememberQueryFieldState(state.query, viewModel::query)
             OutlinedTextField(
@@ -247,7 +250,7 @@ fun LineSearchSheet(onPick: (org.southtyrol.transit.model.Line) -> Unit, onDismi
     val state by viewModel.state.collectAsStateWithLifecycle()
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    TransitModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.padding(horizontal = 16.dp)) {
             val field = rememberQueryFieldState(state.query, viewModel::query)
             OutlinedTextField(
@@ -425,6 +428,9 @@ fun TransitDatePickerDialog(
 ) {
     var typing by rememberSaveable { mutableStateOf(false) }
     var selected by rememberSaveable { mutableStateOf<Long?>(initialMillis) }
+    val dialogColors = androidx.compose.material3.DatePickerDefaults.colors(
+        containerColor = flyoutContainerColor(androidx.compose.material3.DatePickerDefaults.colors().containerColor),
+    )
     androidx.compose.material3.DatePickerDialog(
         onDismissRequest = onDismiss,
         confirmButton = { androidx.compose.material3.TextButton(onClick = { onConfirm(selected ?: initialMillis) }) { Text(confirmText) } },
@@ -434,6 +440,8 @@ fun TransitDatePickerDialog(
                 androidx.compose.material3.TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
             }
         },
+        colors = dialogColors,
+        properties = flyoutDialogProperties(windowShape = androidx.compose.material3.DatePickerDefaults.shape, usePlatformDefaultWidth = false),
     ) {
         androidx.compose.runtime.key(typing) {
             val state = androidx.compose.material3.rememberDatePickerState(
@@ -445,6 +453,7 @@ fun TransitDatePickerDialog(
             androidx.compose.material3.DatePicker(
                 state,
                 dateFormatter = formatter,
+                colors = androidx.compose.material3.DatePickerDefaults.colors(containerColor = Color.Transparent),
                 showModeToggle = false,
                 headline = {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -567,7 +576,7 @@ fun <T> ChoiceSheet(
     label: @Composable (T) -> String,
     supporting: (T) -> (@Composable () -> Unit)? = { null },
 ) {
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    TransitModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 24.dp)) {
             Text(
                 title, style = MaterialTheme.typography.titleLarge,
@@ -611,6 +620,8 @@ fun DateTimePickerDialogs(initial: java.time.Instant?, onPicked: (java.time.Inst
                 }) { Text(stringResource(R.string.action_done)) }
             },
             dismissButton = { androidx.compose.material3.TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
-        ) { androidx.compose.material3.TimePicker(timeState) }
+            properties = flyoutDialogProperties(windowShape = androidx.compose.material3.TimePickerDialogDefaults.shape, usePlatformDefaultWidth = false),
+            containerColor = flyoutContainerColor(androidx.compose.material3.TimePickerDialogDefaults.containerColor),
+        ) { org.southtyrol.transit.design.FlyoutSurfaces { androidx.compose.material3.TimePicker(timeState) } }
     }
 }

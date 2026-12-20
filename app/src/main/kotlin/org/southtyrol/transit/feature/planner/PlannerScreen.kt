@@ -49,6 +49,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TimePickerDialog
+import androidx.compose.material3.TimePickerDialogDefaults
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.ScaffoldDefaults
@@ -62,6 +63,10 @@ import androidx.compose.foundation.selection.toggleable
 import org.southtyrol.transit.design.CycleButton
 import org.southtyrol.transit.design.LocalReducedMotion
 import org.southtyrol.transit.design.TopLip
+import org.southtyrol.transit.design.flyoutBorder
+import org.southtyrol.transit.design.flyoutContainerColor
+import org.southtyrol.transit.design.flyoutDialogProperties
+import org.southtyrol.transit.design.flyoutPopupProperties
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -416,7 +421,9 @@ private fun DepartureButton(state: PlannerState, viewModel: PlannerViewModel) {
                 }) { Text(stringResource(R.string.action_done)) }
             },
             dismissButton = { TextButton(onClick = { pickTime = false }) { Text(stringResource(R.string.action_cancel)) } },
-        ) { TimePicker(timeState) }
+            properties = flyoutDialogProperties(windowShape = TimePickerDialogDefaults.shape, usePlatformDefaultWidth = false),
+            containerColor = flyoutContainerColor(TimePickerDialogDefaults.containerColor),
+        ) { org.southtyrol.transit.design.FlyoutSurfaces { TimePicker(timeState) } }
     }
 }
 
@@ -625,7 +632,7 @@ private fun PlaceMenu(items: List<Pair<String, ImageVector>>, onPick: (Int) -> U
     val position = remember(gap) { BelowOrAbove(gap) }
     // Hidden for the first frame, so the pills animate in.
     val shown = remember { MutableTransitionState(false).apply { targetState = true } }
-    Popup(popupPositionProvider = position, onDismissRequest = onDismiss, properties = PopupProperties(focusable = true)) {
+    Popup(popupPositionProvider = position, onDismissRequest = onDismiss, properties = flyoutPopupProperties(focusable = true)) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             items.forEachIndexed { index, (label, icon) ->
                 AnimatedVisibility(
@@ -635,7 +642,9 @@ private fun PlaceMenu(items: List<Pair<String, ImageVector>>, onPick: (Int) -> U
                 ) {
                     Surface(
                         onClick = { onPick(index) }, shape = RoundedCornerShape(28.dp),
-                        color = MaterialTheme.colorScheme.secondaryContainer, contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                        color = flyoutContainerColor(MaterialTheme.colorScheme.secondaryContainer),
+                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                        border = flyoutBorder(),
                         shadowElevation = 3.dp,
                     ) {
                         Row(Modifier.height(56.dp).padding(start = 16.dp, end = 24.dp), verticalAlignment = Alignment.CenterVertically) {

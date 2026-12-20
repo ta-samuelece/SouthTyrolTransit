@@ -18,6 +18,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MenuDefaults
+import org.southtyrol.transit.design.flyoutBorder
+import org.southtyrol.transit.design.flyoutContainerColor
+import org.southtyrol.transit.design.flyoutPopupProperties
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
@@ -219,7 +223,13 @@ private fun SavedPlaceRow(
         trailingContent = {
             androidx.compose.foundation.layout.Box {
                 IconButton(onClick = { menu = true }) { Icon(Icons.Rounded.MoreVert, contentDescription = stringResource(R.string.place_options, label)) }
-                androidx.compose.material3.DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                androidx.compose.material3.DropdownMenu(
+                    expanded = menu,
+                    onDismissRequest = { menu = false },
+                    properties = flyoutPopupProperties(),
+                    containerColor = flyoutContainerColor(MenuDefaults.containerColor),
+                    border = flyoutBorder(),
+                ) {
                     val entries = listOfNotNull(
                         onRename?.let { Triple(R.string.place_rename, Icons.Rounded.Edit, it) },
                         Triple(R.string.place_change_location, Icons.Rounded.EditLocationAlt, onRelocate),

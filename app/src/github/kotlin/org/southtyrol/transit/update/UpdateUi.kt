@@ -12,10 +12,10 @@ import androidx.compose.material.icons.rounded.DownloadDone
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.ModalBottomSheetProperties
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberModalBottomSheetState
+import org.southtyrol.transit.design.TransitModalBottomSheet
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -203,7 +203,7 @@ fun UpdatePrompt(viewModel: UpdateViewModel = hiltViewModel()) {
         }
     }
 
-    ModalBottomSheet(
+    TransitModalBottomSheet(
         onDismissRequest = { if (!currentLocked) viewModel.later() },
         sheetState = sheetState,
         sheetGesturesEnabled = !locked,

@@ -3,6 +3,7 @@
 package org.southtyrol.transit.feature.map
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -49,8 +50,11 @@ import org.southtyrol.transit.di.NamesLanguageProvider
 import org.southtyrol.transit.feature.follow.canFollow
 import org.southtyrol.transit.feature.follow.rideSession
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
+import org.southtyrol.transit.design.TransitModalBottomSheet
+import org.southtyrol.transit.design.flyoutBackdropBlur
+import org.southtyrol.transit.design.flyoutContainerColor
+import org.southtyrol.transit.design.flyoutOverlayScrimColor
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -520,70 +524,72 @@ fun MapScreen(navigator: Navigator, viewModel: MapViewModel = hiltViewModel(), s
         Box(Modifier.fillMaxSize().padding(padding)) {
             val locate = prefs.locateButton
             val barAtBottom = prefs.searchBar == SearchBarPosition.BOTTOM
-            TransitMap(
-                content, Modifier.fillMaxSize(), camera = camera, darkTheme = dark, onMarkerClick = viewModel::select, onViewportChanged = viewModel::onViewport,
-                // With the search bar at the bottom the map credit goes in the top column, under the live
-                // pill; otherwise it takes the bottom corner away from the locate button.
-                attributionAlignment = if (locate == LocateButtonPosition.BOTTOM_START) Alignment.BottomEnd else Alignment.BottomStart,
-                attributionPadding = androidx.compose.foundation.layout.PaddingValues(start = 8.dp, top = 8.dp, end = 8.dp, bottom = 8.dp + bottomBarPadding),
-                attribution = !barAtBottom,
-                // The map runs under the status bar: keep the compass below it, and below the search bar
-                // (12 dp margin, 56 dp bar, 8 dp gap) when the bar is at the top.
-                compassTopMargin = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + if (barAtBottom) 12.dp else 76.dp,
-                user = user,
-                follow = follow,
-                onFollowGesture = viewModel::onFollowGesture,
-            )
+            Box(Modifier.fillMaxSize().flyoutBackdropBlur(active = menuOpen || searchMenu != null)) {
+                TransitMap(
+                    content, Modifier.fillMaxSize(), camera = camera, darkTheme = dark, onMarkerClick = viewModel::select, onViewportChanged = viewModel::onViewport,
+                    // With the search bar at the bottom the map credit goes in the top column, under the live
+                    // pill; otherwise it takes the bottom corner away from the locate button.
+                    attributionAlignment = if (locate == LocateButtonPosition.BOTTOM_START) Alignment.BottomEnd else Alignment.BottomStart,
+                    attributionPadding = androidx.compose.foundation.layout.PaddingValues(start = 8.dp, top = 8.dp, end = 8.dp, bottom = 8.dp + bottomBarPadding),
+                    attribution = !barAtBottom,
+                    // The map runs under the status bar: keep the compass below it, and below the search bar
+                    // (12 dp margin, 56 dp bar, 8 dp gap) when the bar is at the top.
+                    compassTopMargin = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + if (barAtBottom) 12.dp else 76.dp,
+                    user = user,
+                    follow = follow,
+                    onFollowGesture = viewModel::onFollowGesture,
+                )
 
-            Column(Modifier.statusBarsPadding().padding(12.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (!barAtBottom) MapSearchBar(onOpen = searchViewModel::open, onMenu = { searchMenu = it })
-                val (fetchedAt, error) = feed
-                if (prefs.showVehicles && error != null && (fetchedAt == null || FreshnessPolicy.feed(fetchedAt, now) != Freshness.LIVE)) {
-                    StatusBanner(stringResource(R.string.map_vehicles_unavailable), kind = BannerKind.ERROR)
+                Column(Modifier.statusBarsPadding().padding(12.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (!barAtBottom) MapSearchBar(onOpen = searchViewModel::open, onMenu = { menuOpen = false; searchMenu = it })
+                    val (fetchedAt, error) = feed
+                    if (prefs.showVehicles && error != null && (fetchedAt == null || FreshnessPolicy.feed(fetchedAt, now) != Freshness.LIVE)) {
+                        StatusBanner(stringResource(R.string.map_vehicles_unavailable), kind = BannerKind.ERROR)
+                    }
+                    if (failed.isNotEmpty()) StatusBanner(stringResource(R.string.map_layer_failed), kind = BannerKind.WARNING)
+                    // An empty vehicle feed is not an error: it is said in the freshness pill, not in a banner.
+                    if (prefs.showVehicles && fetchedAt != null) FreshnessIndicator(
+                        FreshnessPolicy.feed(fetchedAt, now), fetchedAt, now,
+                        extra = if (vehicles.isEmpty()) stringResource(R.string.map_no_vehicles_short) else null,
+                    )
+                    if (barAtBottom) MapAttribution(dark)
                 }
-                if (failed.isNotEmpty()) StatusBanner(stringResource(R.string.map_layer_failed), kind = BannerKind.WARNING)
-                // An empty vehicle feed is not an error: it is said in the freshness pill, not in a banner.
-                if (prefs.showVehicles && fetchedAt != null) FreshnessIndicator(
-                    FreshnessPolicy.feed(fetchedAt, now), fetchedAt, now,
-                    extra = if (vehicles.isEmpty()) stringResource(R.string.map_no_vehicles_short) else null,
-                )
-                if (barAtBottom) MapAttribution(dark)
-            }
 
-            // At the bottom the search bar shares the row with the locate button: it leaves the button's
-            // corner free (the FAB menu's own 16 dp margin, the 56 dp button, 16 dp between them).
-            if (barAtBottom) MapSearchBar(
-                onOpen = searchViewModel::open, onMenu = { searchMenu = it },
-                modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(
-                    start = if (locate == LocateButtonPosition.BOTTOM_START) 88.dp else 16.dp,
-                    end = if (locate == LocateButtonPosition.BOTTOM_END) 88.dp else 16.dp,
-                    bottom = 16.dp + bottomBarPadding,
-                ),
-            )
-
-            // The layers button stacks above the locate button in its corner (the FAB menu's 16 dp margin, the
-            // 56 dp button, 12 dp between), or above the bottom search bar when there is no locate button.
-            // Hidden while the locate menu is open, whose items rise over that spot.
-            if (prefs.showLayersButton && !menuOpen) {
-                val stacked = locate != LocateButtonPosition.HIDDEN || barAtBottom
-                MapLayersButton(
-                    onClick = { layersOpen = true },
-                    modifier = Modifier
-                        .align(if (locate == LocateButtonPosition.BOTTOM_START) Alignment.BottomStart else Alignment.BottomEnd)
-                        .navigationBarsPadding()
-                        .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = (if (stacked) 84.dp else 16.dp) + bottomBarPadding),
+                // At the bottom the search bar shares the row with the locate button: it leaves the button's
+                // corner free (the FAB menu's own 16 dp margin, the 56 dp button, 16 dp between them).
+                if (barAtBottom) MapSearchBar(
+                    onOpen = searchViewModel::open, onMenu = { menuOpen = false; searchMenu = it },
+                    modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(
+                        start = if (locate == LocateButtonPosition.BOTTOM_START) 88.dp else 16.dp,
+                        end = if (locate == LocateButtonPosition.BOTTOM_END) 88.dp else 16.dp,
+                        bottom = 16.dp + bottomBarPadding,
+                    ),
                 )
+
+                // The layers button stacks above the locate button in its corner (the FAB menu's 16 dp margin, the
+                // 56 dp button, 12 dp between), or above the bottom search bar when there is no locate button.
+                // Hidden while the locate menu is open, whose items rise over that spot.
+                if (prefs.showLayersButton && !menuOpen) {
+                    val stacked = locate != LocateButtonPosition.HIDDEN || barAtBottom
+                    MapLayersButton(
+                        onClick = { layersOpen = true },
+                        modifier = Modifier
+                            .align(if (locate == LocateButtonPosition.BOTTOM_START) Alignment.BottomStart else Alignment.BottomEnd)
+                            .navigationBarsPadding()
+                            .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = (if (stacked) 84.dp else 16.dp) + bottomBarPadding),
+                    )
+                }
             }
 
             // Besides the search bar, only the locate and layers buttons float over the map; Settings chooses which.
             if (locate != LocateButtonPosition.HIDDEN) {
                 // A tap anywhere else closes the open menu instead of reaching the map.
-                if (menuOpen) Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { menuOpen = false } })
+                if (menuOpen) Box(Modifier.fillMaxSize().background(flyoutOverlayScrimColor(active = true)).pointerInput(Unit) { detectTapGestures { menuOpen = false } })
                 LocateFabMenu(
                     position = locate,
                     savedStops = savedStops,
                     expanded = menuOpen,
-                    onExpandedChange = { menuOpen = it },
+                    onExpandedChange = { menuOpen = it; if (it) searchMenu = null },
                     follow = follow,
                     onLocate = { if (follow == CameraFollow.NONE) requestLocation() else viewModel.nextFollow() },
                     onNoSavedStops = { scope.launch { snackbar.showSnackbar(noSavedText, withDismissAction = true) } },
@@ -593,7 +599,8 @@ fun MapScreen(navigator: Navigator, viewModel: MapViewModel = hiltViewModel(), s
                             if (locate == LocateButtonPosition.BOTTOM_START) Alignment.BottomStart else Alignment.BottomEnd,
                         )
                         .navigationBarsPadding()
-                        .padding(bottom = bottomBarPadding),
+                        .padding(bottom = bottomBarPadding)
+                        .flyoutBackdropBlur(active = searchMenu != null),
                 )
             }
 
@@ -619,7 +626,7 @@ fun MapScreen(navigator: Navigator, viewModel: MapViewModel = hiltViewModel(), s
         // Fully expanded only: the stop sheet grows when its departures arrive, and a partially expanded
         // anchor that moves under the sheet made it collapse and dismiss itself.
         val sheetState = androidx.compose.material3.rememberModalBottomSheetState(skipPartiallyExpanded = true)
-        ModalBottomSheet(onDismissRequest = viewModel::clearSelection, sheetState = sheetState) {
+        TransitModalBottomSheet(onDismissRequest = viewModel::clearSelection, sheetState = sheetState) {
             Column(Modifier.padding(start = 24.dp, end = 24.dp, bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 when (sel) {
                     is MapSelection.VehicleSel -> VehicleSheet(
@@ -761,7 +768,8 @@ private fun LocateFabMenu(
                 onClick = { onExpandedChange(false); onStop(stop) },
                 text = { Text(stop.name) },
                 icon = { Icon(Icons.Rounded.Place, contentDescription = null) },
-                containerColor = colors.secondaryContainer,
+                containerColor = flyoutContainerColor(colors.secondaryContainer),
+                contentColor = colors.onSecondaryContainer,
             )
         }
     }

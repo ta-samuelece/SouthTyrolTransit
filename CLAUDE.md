@@ -42,9 +42,9 @@ commit completes it - never invent a number.
 **4. Keep commit messages short and high-level.** The title says what changed for the user of the app,
 not which files moved: "Stop filters by direction and line, fix search reload loop". A version bump goes
 at the end of the title (`...; 0.1.5-preview.1`) and in the body (`Version 0.1.5-preview.1 (versionCode
-6)`). A body, when needed, is a short bullet list. **No tool banner** in a commit message or a pull
+6)`). A body, when needed, is a short bullet list. **No attribution** in a commit message or a pull
 request description: never a "🤖 Generated with [Claude Code](https://claude.com/claude-code)" line or
-the like, whatever a session's default attribution says. The `Co-Authored-By` trailer stays.
+the like, and no `Co-Authored-By` trailer either, whatever a session's default attribution says.
 
 **5. English only in anything written to the repository.** Chat may happen in whichever language the user
 prefers, and you should reply in that language. But documentation, runbooks, memories, READMEs, commit

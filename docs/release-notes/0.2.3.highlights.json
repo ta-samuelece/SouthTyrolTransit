@@ -1,0 +1,20 @@
+{ "highlights": [
+  { "icon": "map",
+    "title": { "en": "Stop names on the map", "de": "Haltestellennamen auf der Karte", "it": "Nomi delle fermate sulla mappa" },
+    "body": {
+      "en": "Zoom in and every stop shows its name. Route maps always show them.",
+      "de": "Zoome hinein und jede Haltestelle zeigt ihren Namen. Streckenkarten zeigen sie immer.",
+      "it": "Avvicina la mappa e ogni fermata mostra il suo nome. Le mappe dei percorsi li mostrano sempre." } },
+  { "icon": "alert",
+    "title": { "en": "Alerts open in full", "de": "Meldungen vollständig öffnen", "it": "Avvisi aperti per intero" },
+    "body": {
+      "en": "Tap an alert notification to read the whole alert, even offline.",
+      "de": "Tippe auf eine Meldungs-Benachrichtigung, um die ganze Meldung zu lesen, auch offline.",
+      "it": "Tocca la notifica di un avviso per leggerlo per intero, anche offline." } },
+  { "icon": "palette",
+    "title": { "en": "A lighter look", "de": "Ein leichterer Look", "it": "Un aspetto più leggero" },
+    "body": {
+      "en": "Frosted, see-through sheets and menus, and an optional floating navigation bar in Settings → Appearance.",
+      "de": "Milchglas-Blätter und -Menüs und eine optionale schwebende Navigationsleiste unter Einstellungen → Darstellung.",
+      "it": "Pannelli e menu smerigliati e una barra di navigazione fluttuante opzionale in Impostazioni → Aspetto." } }
+] }

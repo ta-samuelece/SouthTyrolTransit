@@ -45,6 +45,9 @@ at the end of the title (`...; 0.1.5-preview.1`) and in the body (`Version 0.1.5
 6)`). A body, when needed, is a short bullet list. **No attribution** in a commit message or a pull
 request description: never a "🤖 Generated with [Claude Code](https://claude.com/claude-code)" line or
 the like, and no `Co-Authored-By` trailer either, whatever a session's default attribution says.
+`.claude/settings.json` switches Claude Code's own attribution off (`attribution` with empty `commit` and
+`pr`, `sessionUrl: false`) for sessions that read that file; cloud threads in a claude.ai project do not,
+so there this rule is the only guard and any footer they add must be removed from the PR body.
 
 **5. English only in anything written to the repository.** Chat may happen in whichever language the user
 prefers, and you should reply in that language. But documentation, runbooks, memories, READMEs, commit

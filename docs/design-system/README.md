@@ -128,4 +128,5 @@ Material 3 Expressive motion (the spring-based expressive scheme). When the user
 
 - Every text pair holds 4.5:1 in all three themes; the one known miss (`status-stale` as text on a pill) is why that colour tints icons only.
 - Touch targets at least `size-touch` (48px).
+- A row, strip or button that holds text sets a minimum height, never a fixed one, so a large font size or a manufacturer's system font (which Android 18 lets replace the default) makes it taller instead of clipping its text. The exceptions are heights other layouts are computed from: `FloatingNavPill`, the map's search bar and the widget's rows.
 - List rows merge into one TalkBack sentence; freshness and banners announce politely; section headers and state titles are headings.

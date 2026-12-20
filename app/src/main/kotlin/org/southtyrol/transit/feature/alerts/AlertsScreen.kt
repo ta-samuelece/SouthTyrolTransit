@@ -577,7 +577,7 @@ private fun DashboardCard(
     val ofText = stringResource(R.string.alerts_card_of, total)
     val description = listOfNotNull("$label: $affected $ofText $nowText", laterText).joinToString(", ")
     Box(
-        modifier.then(if (compact) Modifier.height(52.dp) else Modifier.heightIn(min = 148.dp))
+        modifier.then(if (compact) Modifier.heightIn(min = 52.dp) else Modifier.heightIn(min = 148.dp))
             .clip(RoundedCornerShape(if (compact) 26.dp else 24.dp)).background(container)
             .toggleable(value = selected, role = Role.Checkbox, onValueChange = { onToggle() }).semantics { contentDescription = description },
     ) {

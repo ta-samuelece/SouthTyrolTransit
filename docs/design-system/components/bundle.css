@@ -11,6 +11,7 @@ body { margin: 0; padding: var(--space-16); background: var(--surface); color: v
 /* Material Symbols Rounded, filled - the app uses Icons.Rounded.* */
 .stt-icon { font-family: "Material Symbols Rounded"; font-weight: normal; font-style: normal; font-size: 16px; line-height: 1;
   display: inline-block; font-variation-settings: "FILL" 1; -webkit-font-smoothing: antialiased; white-space: nowrap; }
+.stt-icon--outlined { font-variation-settings: "FILL" 0; }
 
 /* LineBadge: mode shape + icon + contrast-checked colour */
 .stt-badge { display: inline-flex; align-items: center; gap: var(--space-4); min-height: var(--size-badge); box-sizing: border-box;
@@ -260,8 +261,9 @@ body { margin: 0; padding: var(--space-16); background: var(--surface); color: v
 .stt-fc__caption { font: 500 16px/24px var(--font-sans); letter-spacing: 0.15px; color: var(--on-surface); }
 .stt-fc__detail { font: 500 12px/16px var(--font-sans); letter-spacing: 0.5px; color: var(--on-surface-variant); }
 .stt-fc__chart { position: relative; height: 132px; border-top: 0; }
-.stt-fc__chart::before { content: ""; position: absolute; left: 0; right: 0; top: 12px; border-top: 1.5px dashed var(--outline); }
-.stt-fc__full { position: absolute; right: 0; top: 4px; padding-left: var(--space-4); background: var(--surface-container); font: 500 11px/16px var(--font-sans); letter-spacing: 0.5px; color: var(--on-surface-variant); }
+/* The dashed "full" line stops before its label instead of hiding behind a background, which a frosted (translucent) card would let through. */
+.stt-fc__full { position: absolute; left: 0; right: 0; top: 4px; display: flex; align-items: center; gap: var(--space-4); font: 500 11px/16px var(--font-sans); letter-spacing: 0.5px; color: var(--on-surface-variant); }
+.stt-fc__full::before { content: ""; flex: 1; border-top: 1.5px dashed var(--outline); }
 .stt-fc__bars { position: absolute; left: 0; right: 0; bottom: 0; height: 120px; display: flex; align-items: flex-end; gap: var(--space-4); }
 .stt-fc__bars > * { flex: 1; }
 .stt-fc__slot { position: relative; height: 120px; display: flex; align-items: flex-end; }
@@ -459,3 +461,34 @@ body { margin: 0; padding: var(--space-16); background: var(--surface); color: v
 .stt-maplip--covered .stt-maplip__handle::before { opacity: 0; }
 .stt-maplip--covered .stt-maplip__btn { background: transparent; }
 .stt-maplip__credit { position: absolute; right: 6px; top: 152px; font: 400 10px/14px var(--font-sans); color: var(--on-surface-variant); }
+
+/* Flyout: frosted sheets, dialogs and menus (core/designsystem FlyoutBlur.kt). The demo page stands in for the map behind. */
+.stt-flyout-demo { position: relative; width: 360px; height: 380px; overflow: hidden; border-radius: var(--radius-group); background: var(--surface-container-highest); }
+.stt-flyout-demo__page { position: absolute; inset: 0; display: flex; flex-wrap: wrap; align-content: flex-start; gap: var(--space-16); padding: var(--space-24); }
+.stt-flyout-demo__scrim { position: absolute; inset: 0; background: rgb(0 0 0 / var(--opacity-flyout-scrim)); backdrop-filter: blur(var(--size-flyout-blur)); }
+.stt-flyout-demo__scrim--popup { background: rgb(0 0 0 / var(--opacity-popup-scrim)); }
+.stt-flyout { position: absolute; display: flex; flex-direction: column; gap: var(--space-2); color: var(--on-surface); }
+.stt-flyout--sheet { left: 0; right: 0; bottom: 0; padding: 0 var(--space-16) var(--space-24); border-radius: var(--radius-hero) var(--radius-hero) 0 0;
+  background: color-mix(in srgb, var(--surface-container-low) calc(var(--opacity-flyout-surface) * 100%), transparent); }
+.stt-flyout--menu { top: 72px; right: var(--space-16); min-width: 200px; padding: var(--space-8) 0; border-radius: var(--radius-badge);
+  background: color-mix(in srgb, var(--surface-container) calc(var(--opacity-flyout-surface) * 100%), transparent);
+  border: 1px solid color-mix(in srgb, var(--outline-variant) calc(var(--opacity-flyout-hairline) * 100%), transparent); }
+.stt-flyout__title { font: 400 22px/28px var(--font-sans); margin-bottom: var(--space-12); }
+.stt-flyout__inner { padding: var(--space-16); border-radius: var(--radius-inner); font: 500 16px/24px var(--font-sans);
+  background: color-mix(in srgb, var(--surface-container) calc(var(--opacity-flyout-inner) * 100%), transparent); }
+.stt-flyout__inner:nth-child(3) { border-top-left-radius: var(--radius-group); border-top-right-radius: var(--radius-group); }
+.stt-flyout__inner:last-child { border-bottom-left-radius: var(--radius-group); border-bottom-right-radius: var(--radius-group); }
+.stt-flyout__item { display: flex; align-items: center; gap: var(--space-12); padding: var(--space-12) var(--space-16); font: 400 14px/20px var(--font-sans); }
+.stt-flyout__item .stt-icon { font-size: 24px; color: var(--on-surface-variant); }
+
+/* FloatingNavPill: the optional floating navigation bar (app/.../ui/FloatingNavPill.kt). */
+.stt-navpill { display: flex; gap: var(--space-4); box-sizing: border-box; height: var(--size-nav-pill); padding: 6px; border-radius: var(--radius-full);
+  background: var(--surface-container-high); color: var(--on-surface-variant);
+  border: 1px solid color-mix(in srgb, var(--outline-variant) calc(var(--opacity-nav-hairline) * 100%), transparent);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.18); }
+.stt-navpill__item { flex: 1; min-width: 0; height: 52px; box-sizing: border-box; padding: 0 var(--space-8); border-radius: var(--radius-full);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-2);
+  font: 500 12px/16px var(--font-sans); letter-spacing: 0.5px; white-space: nowrap; }
+.stt-navpill__item > span:last-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.stt-navpill__item .stt-icon { font-size: 22px; }
+.stt-navpill__item--selected { background: var(--secondary-container); color: var(--on-secondary-container); font-weight: 600; }

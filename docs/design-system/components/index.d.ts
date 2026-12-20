@@ -76,3 +76,11 @@ export interface UpdateSheetProps { state: "AVAILABLE" | "DOWNLOADING" | "READY"
 export interface CycleButtonProps<T> { label: string; options: T[]; selected: T; onSelect: (option: T) => void; valueLabel: (option: T) => string; description?: string; containerColor?: string }
 /** Expressive morphing loading indicator. */
 export interface TransitLoadingProps { contained?: boolean }
+/** The three top-level tabs. */
+export type TopLevel = "PLAN" | "MAP" | "ALERTS";
+/** The optional floating navigation bar (app/.../ui/FloatingNavPill.kt): a 64px pill, all labels shown, the selected tab in a secondary-container pill. Off by default; wide screens keep the rail. */
+export interface FloatingNavPillProps { selected: TopLevel; onSelect: (tab: TopLevel) => void }
+/** A frosted modal bottom sheet (core/designsystem FlyoutBlur.kt TransitModalBottomSheet): ModalBottomSheet's parameters, with an 86% container, a 16% scrim, a 12px blur behind and see-through surface-container roles inside while system blur is on. */
+export interface TransitModalBottomSheetProps { onDismissRequest: () => void; sheetState?: unknown; containerColor?: string; scrimColor?: string; dragHandle?: unknown; content: unknown }
+/** Frosted content of a dialog (FlyoutSurfaces): the surface-container roles at 50% while blurred; unchanged when blur is off. */
+export interface FlyoutSurfacesProps { blurred?: boolean; content: unknown }

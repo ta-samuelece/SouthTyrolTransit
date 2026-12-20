@@ -225,6 +225,12 @@
   --opacity-passed: 0.35; /* Progress.PASSED_ALPHA: the travelled part of a run and passed stops, in every view (timelines, rails, map lines and markers). */
   --opacity-departed: 0.7; /* Connections that have already departed, which also carry a label. */
   --opacity-pill-tint: 0.14; /* StatusPill background: the status colour at 14%. */
+  --opacity-flyout-surface: 0.86; /* FlyoutBlur.SurfaceAlpha: a frosted flyout's own surface (sheet, dialog, menu, place-card pill) while blur is on. */
+  --opacity-flyout-inner: 0.5; /* FlyoutBlur.InnerSurfaceAlpha: every surface-container role inside a frosted flyout, so inner cards, grouped rows and pills share the blur. */
+  --opacity-flyout-scrim: 0.16; /* FlyoutBlur.ScrimAlpha: the scrim behind a frosted sheet or dialog. */
+  --opacity-popup-scrim: 0.1; /* FlyoutBlur.PopupScrimAlpha: the scrim behind a frosted menu or popup. */
+  --opacity-flyout-hairline: 0.4; /* FlyoutBlur.BorderAlpha: the 1px outline-variant hairline on a frosted menu or popup. */
+  --opacity-nav-hairline: 0.45; /* The 1px outline-variant hairline of the floating navigation pill. */
   --size-badge: 26px; /* Minimum height of a line badge (32px when large). */
   --size-badge-large: 32px; /* Minimum height of a large line badge (the hero). */
   --size-pill: 28px; /* Minimum height of the freshness pill. */
@@ -234,6 +240,9 @@
   --size-map-tile: 28px; /* Map: a mobility tile (36px selected), ring included. */
   --size-map-vehicle: 30px; /* Map: a vehicle's mode-icon circle (36px selected); its line tag is 24px high. */
   --size-map-station: 26px; /* Map: a train or cable car station disc from zoom 16 (22px disc, 2px on-mobility ring); 85% of it at zoom 15. */
+  --size-flyout-blur: 12px; /* FlyoutBlur.BackdropRadius: the blur behind every frosted flyout (window blur-behind, or a modifier blur for in-layout menus). */
+  --size-dialog-blur: 28px; /* FlyoutBlur.SurfaceBlurRadius: the blur of a frosted dialog's own surface. */
+  --size-nav-pill: 64px; /* The floating navigation pill's height; its selected item is 52px, and it hovers 12px above the gesture bar or JourneyStrip. */
   --font-sans: Roboto, "Noto Sans", system-ui, sans-serif;
   --text-time-display: 600 48px/52px var(--font-sans); /* The countdown of a board's next departure (hero card). Tabular figures. */
   --text-time-hero: 600 34px/40px var(--font-sans); /* Large countdowns outside the board hero. Tabular figures. */

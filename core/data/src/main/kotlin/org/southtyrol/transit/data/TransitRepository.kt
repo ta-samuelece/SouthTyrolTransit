@@ -806,6 +806,13 @@ class MapRepository(
         }
     }
 
+    /**
+     * Empties the heading caches (stop points, trip calls, route shapes) when the app leaves the screen or
+     * memory runs low. Following a journey keeps the process alive in the background, where Android 18
+     * holds it to a soft memory limit; the caches refill on the next vehicle update.
+     */
+    suspend fun trimMemory() = headingLock.withLock { stopPoints.clear(); trips.clear(); shapes.clear() }
+
     /** A trip's calls and route shape; shapes are shared by many trips, so each is kept once. */
     private class TripGeometry(val calls: List<Pair<String, Point>>, val path: List<Point>)
 

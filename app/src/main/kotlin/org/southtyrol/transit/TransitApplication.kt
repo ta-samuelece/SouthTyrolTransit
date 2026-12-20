@@ -1,7 +1,11 @@
 package org.southtyrol.transit
 
 import android.app.Application
+import android.database.sqlite.SQLiteDatabase
 import androidx.hilt.work.HiltWorkerFactory
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.work.Configuration
 import dagger.hilt.android.HiltAndroidApp
 import org.southtyrol.transit.work.BackgroundWork
@@ -17,6 +21,9 @@ class TransitApplication : Application(), Configuration.Provider {
     @Inject lateinit var scheduleStore: dagger.Lazy<org.southtyrol.transit.data.ScheduleStore>
     @Inject lateinit var userDao: dagger.Lazy<org.southtyrol.transit.data.UserDao>
     @Inject lateinit var efa: dagger.Lazy<org.southtyrol.transit.data.EfaClient>
+    @Inject lateinit var mapRepository: dagger.Lazy<org.southtyrol.transit.data.MapRepository>
+
+    private val memoryScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Default)
 
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder().setWorkerFactory(workerFactory).build()
@@ -25,6 +32,11 @@ class TransitApplication : Application(), Configuration.Provider {
         super.onCreate()
         Notifications.createChannels(this)
         org.southtyrol.transit.di.AppLanguage.dropLadin()
+        // Android 18 suppresses TRIM_MEMORY_UI_HIDDEN while a foreground service runs (journey following,
+        // timetable sync), so leaving the screen is caught here instead.
+        ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
+            override fun onStop(owner: LifecycleOwner) = releaseMemory()
+        })
         // Registering the periodic sync replaces its constraints, so it must use the saved mobile-data
         // choice; reading settings is a suspend call, hence off the main thread. The one-off initial sync
         // is only for installs that have no timetable yet.
@@ -42,6 +54,20 @@ class TransitApplication : Application(), Configuration.Provider {
             // once done for a timetable this is a single meta lookup.
             runCatching { store.fillStopNames { efa.get().regionStopNames("de") } }
         }
+    }
+
+    // No `level >= TRIM_MEMORY_UI_HIDDEN` guard: that would skip TRIM_MEMORY_RUNNING_LOW, whose constant is
+    // lower. Test with `adb shell am send-trim-memory org.southtyrol.transit RUNNING_LOW`.
+    @Suppress("DEPRECATION")
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (level >= TRIM_MEMORY_RUNNING_LOW) releaseMemory()
+    }
+
+    /** Frees what refills on demand: SQLite's page caches and the map's vehicle-heading caches. */
+    private fun releaseMemory() {
+        SQLiteDatabase.releaseMemory()
+        memoryScope.launch { mapRepository.get().trimMemory() }
     }
 
     /**

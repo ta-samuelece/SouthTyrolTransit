@@ -647,7 +647,7 @@ private fun PlaceMenu(items: List<Pair<String, ImageVector>>, onPick: (Int) -> U
                         border = flyoutBorder(),
                         shadowElevation = 3.dp,
                     ) {
-                        Row(Modifier.height(56.dp).padding(start = 16.dp, end = 24.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Row(Modifier.heightIn(min = 56.dp).padding(start = 16.dp, end = 24.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(icon, contentDescription = null)
                             Spacer(Modifier.width(12.dp))
                             Text(label, style = MaterialTheme.typography.titleMedium)

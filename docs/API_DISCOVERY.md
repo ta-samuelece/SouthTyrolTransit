@@ -218,7 +218,7 @@ Ecospazio's e-bike sharing, published as `BIKE_CHARGER` (stations) and `BIKE_CHA
 | Auth | None, no API key |
 | Licence | Tiles free to use; data © OpenStreetMap contributors (ODbL). Attribution is shown by MapLibre and on the About screen |
 | Override | `map.styleUrl` / `map.styleUrlDark` in `local.properties`, or `TRANSIT_MAP_STYLE_URL[_DARK]` env vars |
-| Status | Implemented via MapLibre Android 13.6.1 behind the provider-agnostic `TransitMap` API |
+| Status | Implemented via MapLibre Android 13.8.0 behind the provider-agnostic `TransitMap` API |
 
 ### Province of Bolzano raster layers (Aerial and Topographic map types)
 

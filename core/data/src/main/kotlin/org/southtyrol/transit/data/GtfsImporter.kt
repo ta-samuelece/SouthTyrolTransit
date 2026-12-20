@@ -175,6 +175,10 @@ class GtfsImporter(private val shapeToleranceMeters: Double = 4.0) {
                 }
             }
             if (stopIndex.isEmpty()) throw GtfsValidationException("No stops")
+            // Each temporary map is emptied as soon as its phase is over: the import runs in the app process
+            // under a dataSync foreground service, which Android 18 holds to a soft memory limit, and the
+            // locals of a suspend function stay reachable until it returns.
+            stopNameTranslations.clear()
             statement("stop_search", listOf("stationKey", "text")).use { st ->
                 db.beginTransaction()
                 try {
@@ -182,6 +186,7 @@ class GtfsImporter(private val shapeToleranceMeters: Double = 4.0) {
                     db.setTransactionSuccessful()
                 } finally { db.endTransaction() }
             }
+            searchTexts.clear()
 
             // routes.txt
             var routes = 0
@@ -228,6 +233,8 @@ class GtfsImporter(private val shapeToleranceMeters: Double = 4.0) {
                 }
             }
             if (stopTimes == 0L) throw GtfsValidationException("No stop times")
+            val stopCount = stopIndex.size; val tripCount = tripIndex.size
+            stopIndex.clear(); tripIndex.clear()
 
             // Not every trip carries its own headsign translation; derive a text-level dictionary
             // from the trips that do so identical headsigns are translated consistently.
@@ -291,7 +298,7 @@ class GtfsImporter(private val shapeToleranceMeters: Double = 4.0) {
                 try { flush(); db.setTransactionSuccessful() } finally { db.endTransaction() }
             }
 
-            val summary = ImportSummary(stopIndex.size, routes, tripIndex.size, stopTimes, shapes, skipped, if (firstDate == Int.MAX_VALUE) 0 else firstDate, lastDate)
+            val summary = ImportSummary(stopCount, routes, tripCount, stopTimes, shapes, skipped, if (firstDate == Int.MAX_VALUE) 0 else firstDate, lastDate)
             statement("meta", listOf("key", "value")).use { st ->
                 db.beginTransaction()
                 try {

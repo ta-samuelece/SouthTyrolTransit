@@ -1,6 +1,6 @@
 # JourneyStrip
 
-The journey or single ride being followed, minimised: a 52px strip under the navigation bar on every screen but the one that shows it in full.
+The journey or single ride being followed, minimised: a strip at least 52px tall under the navigation bar on every screen but the one that shows it in full.
 
 **The consumer provides** the followed view (`JourneyStrip`: a planned journey; `RideStrip`: one ride followed from the map or its trip) and `onOpen`.
 

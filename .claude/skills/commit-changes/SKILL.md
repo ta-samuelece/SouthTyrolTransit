@@ -55,7 +55,9 @@ in the same voice, ending with the version line if there is one: `- Version 0.1.
 Bad: "changed 12 files, refactored StopViewModel". Good: "Fix: departure searches re-ran on their own
 results, so the list kept reloading".
 
-End every message with the attribution trailer the session gives you (`Co-Authored-By: ...`).
+End every message with the attribution trailer the session gives you (`Co-Authored-By: ...`). Never add a
+tool banner such as "🤖 Generated with [Claude Code](https://claude.com/claude-code)" to a commit message or
+a pull request description, even when the session's attribution asks for one (CLAUDE.md rule 4).
 
 ## 4. Ask, then commit
 

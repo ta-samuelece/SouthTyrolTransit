@@ -38,9 +38,18 @@ status: stable
   (`stopAlert`, status-cancelled red, white "!" from zoom 15) on the upper right edge; its `icon-offset`
   follows the marker's radius by zoom. Selected stops get a white gap and an on-surface ring (a halo
   circle layer below the dots; the disc image draws its own). `addStopLayers` builds these layers for
-  both stop sources; keep every zoom expression at the top level of its property. The other maps pass
-  no mode and keep their line-coloured dots. GTFS has no city-bus route type, so from the timetable
-  every bus stop is `BUS`.
+  both stop sources, ending with the tonal stop-name chip `SymbolLayer` (`L_STOP_LABELS` /
+  `L_STOP_LABELS_PLAIN`); keep every zoom expression at the top level of its property. Stop name chips
+  use two stretchable 9-patch images per theme registered on style load (`MarkerImages.stopChip`,
+  `iconTextFit = BOTH`), variable-anchored (`left`/`right`/`top`/`bottom`) with collision avoidance
+  (`textAllowOverlap = false`, `iconAllowOverlap = false`), and `symbolSortKey` prioritizing selected,
+  saved, station disc, regular, then passed stops. `MapContent.stopLabels` (`StopLabels.OFF`,
+  `ZOOMED` from `STOP_LABEL_ZOOM = 15f`, `ALWAYS` from zoom 0) toggles visibility and `minZoom` in its
+  own effect without rebuilding features. Embedded route maps (Trip, Line, Stop, Journey, Follow) pass
+  `ALWAYS`; `MapScreen` passes `ZOOMED` when `showStops && showStopLabels` (default `true`, persisted
+  in `UserSettings.showStopLabels` and toggled in `MapLayersSheet` and Settings > Map, disabled when
+  `showStops` is off). Tap hit-testing includes the chip layers after vehicles, POIs, discs and dots.
+  GTFS has no city-bus route type, so from the timetable every bus stop is `BUS`.
 - **Marker shapes say the kind**: stops are circle layers (stations also disc images); mobility points (parking, bike and car
   sharing, EV charging, bike boxes, e-bike sharing) are rounded-square images with a Material icon (bike
   boxes draw a bike inside a box) and, from zoom 16, a pill with

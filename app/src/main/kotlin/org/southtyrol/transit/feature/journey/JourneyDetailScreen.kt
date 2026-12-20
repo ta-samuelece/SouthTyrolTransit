@@ -23,8 +23,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.only
@@ -51,7 +49,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -84,9 +81,8 @@ import org.southtyrol.transit.R
 import org.southtyrol.transit.data.AlertMatcher
 import org.southtyrol.transit.data.NoticeMatch
 import org.southtyrol.transit.di.AppLanguage
-import org.southtyrol.transit.feature.common.AlertCard
+import org.southtyrol.transit.feature.common.AlertSheet
 import org.southtyrol.transit.feature.common.LegStops
-import org.southtyrol.transit.feature.common.groupShape
 import org.southtyrol.transit.feature.common.PollWhileVisible
 import org.southtyrol.transit.feature.follow.StartFollowSheet
 import org.southtyrol.transit.design.DelayLabel
@@ -257,40 +253,31 @@ private fun NoticeSheet(leg: Leg, notice: String, run: TripDetail?, alerts: List
     val tripId = run?.trip?.id
     val match = remember(alerts, leg, notice, run?.route?.id, tripId, now) { AlertMatcher.forNotice(alerts, leg, notice, routeIds, tripId, now) }
     val language = AppLanguage.textLanguages()
-    ModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            if (match.kind == NoticeMatch.Kind.NONE) {
-                Row(verticalAlignment = Alignment.Top) {
-                    Icon(Icons.Rounded.Warning, contentDescription = null, tint = LocalStatusColors.current.delayed)
-                    Spacer(Modifier.width(12.dp))
-                    Text(notice, style = MaterialTheme.typography.titleMedium)
-                }
-                Text(
-                    stringResource(R.string.journey_notice_unavailable), style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            } else {
-                // A leg matched only by its run's route id may have no line name to put in the heading.
-                if (match.kind == NoticeMatch.Kind.LINE && leg.line.isNotBlank()) Text(
-                    stringResource(R.string.journey_notice_line_alerts, leg.line), style = MaterialTheme.typography.headlineSmall,
-                    modifier = Modifier.semantics { heading() },
-                )
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    match.alerts.forEachIndexed { index, alert ->
-                        // GTFS-RT alerts name their route only by id: give them the leg's line badge.
-                        val byId = alert.routes.any { it in routeIds } || (tripId != null && tripId in alert.trips)
-                        AlertCard(
-                            alert, language, now,
-                            lineNames = if (byId && leg.line.isNotBlank()) alert.lineNames + leg.line else alert.lineNames,
-                            stopNames = alertStops[alert.id].orEmpty(),
-                            shape = groupShape(index, match.alerts.size),
-                            initiallyExpanded = true,
-                        )
-                    }
-                }
+    AlertSheet(
+        alerts = match.alerts,
+        language = language,
+        now = now,
+        onDismiss = onDismiss,
+        // A leg matched only by its run's route id may have no line name to put in the heading.
+        heading = if (match.kind == NoticeMatch.Kind.LINE && leg.line.isNotBlank()) stringResource(R.string.journey_notice_line_alerts, leg.line) else null,
+        lineNames = { alert ->
+            // GTFS-RT alerts name their route only by id: give them the leg's line badge.
+            val byId = alert.routes.any { it in routeIds } || (tripId != null && tripId in alert.trips)
+            if (byId && leg.line.isNotBlank()) alert.lineNames + leg.line else alert.lineNames
+        },
+        stopNames = { alert -> alertStops[alert.id].orEmpty() },
+        empty = {
+            Row(verticalAlignment = Alignment.Top) {
+                Icon(Icons.Rounded.Warning, contentDescription = null, tint = LocalStatusColors.current.delayed)
+                Spacer(Modifier.width(12.dp))
+                Text(notice, style = MaterialTheme.typography.titleMedium)
             }
-        }
-    }
+            Text(
+                stringResource(R.string.journey_notice_unavailable), style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        },
+    )
 }
 
 /** A journey's map: its legs (dimmed up to where they are now), endpoints, and approaching or ridden vehicles. */

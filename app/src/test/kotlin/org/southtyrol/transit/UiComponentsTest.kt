@@ -1,11 +1,14 @@
 package org.southtyrol.transit
 
+import android.content.Context
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.test.core.app.ApplicationProvider
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
@@ -19,18 +22,23 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.southtyrol.transit.data.Codec
 import org.southtyrol.transit.data.JourneyRequest
 import org.southtyrol.transit.data.NameLanguage
 import org.southtyrol.transit.design.ErrorState
 import org.southtyrol.transit.design.MessageState
 import org.southtyrol.transit.design.TransitTheme
+import org.southtyrol.transit.feature.alerts.findOpenedAlert
 import org.southtyrol.transit.feature.common.AlertCard
+import org.southtyrol.transit.feature.common.AlertSheet
 import org.southtyrol.transit.feature.common.DepartureRow
 import org.southtyrol.transit.feature.common.searchPending
 import org.southtyrol.transit.feature.stop.boardTitle
@@ -177,6 +185,81 @@ class UiComponentsTest {
         compose.onNodeWithText("Diversion via Gries").assertIsDisplayed()
         compose.onNodeWithText("DE").performClick()
         compose.onNodeWithText("Umleitung über Gries").assertIsDisplayed()
+    }
+
+    @Test fun alertSheetOpensExpandedSwitchesLanguageAndHandlesLineTap() {
+        val alert = ServiceAlert(
+            "a1", mapOf("de" to "Baustelle Linie 201", "en" to "Construction line 201"),
+            mapOf("de" to "Umleitung über Gries", "en" to "Diversion via Gries"),
+            lineNames = setOf("201"), periods = listOf(now.minusSeconds(3600) to now.plusSeconds(86_400)), observedAt = now, effect = "DETOUR",
+        )
+        var tappedLine: String? = null
+        compose.setContent {
+            TransitTheme(dynamicColor = false) {
+                AlertSheet(listOf(alert), "en", now, onDismiss = {}, onLine = { tappedLine = it })
+            }
+        }
+        compose.onNodeWithText("Construction line 201").assertIsDisplayed()
+        compose.onNodeWithText("Diversion via Gries").assertIsDisplayed()
+        compose.onNodeWithText("DE").performClick()
+        compose.onNodeWithText("Umleitung über Gries").assertIsDisplayed()
+        compose.onNodeWithText("201", useUnmergedTree = true).performClick()
+        assertEquals("201", tappedLine)
+    }
+
+    @Test fun alertSheetShowsEmptyContentWhenNoAlerts() {
+        compose.setContent {
+            TransitTheme(dynamicColor = false) {
+                AlertSheet(emptyList(), "en", now, onDismiss = {}, empty = { Text("Unavailable") })
+            }
+        }
+        compose.onNodeWithText("Unavailable").assertIsDisplayed()
+    }
+
+    @Test fun findOpenedAlertMatchesPrimaryOrAliasAndFallsBackToSnapshot() {
+        val livePrimary = ServiceAlert("a1", mapOf("en" to "Live primary"), emptyMap(), observedAt = now)
+        val liveMerged = ServiceAlert("a2", mapOf("en" to "Live merged"), emptyMap(), observedAt = now, aliases = setOf("legacy:9"))
+        val snapshot = ServiceAlert("legacy:9", mapOf("en" to "Snapshot"), emptyMap(), observedAt = now)
+        assertEquals(livePrimary, findOpenedAlert(listOf(livePrimary, liveMerged), setOf("a1"), snapshot))
+        assertEquals(liveMerged, findOpenedAlert(listOf(livePrimary, liveMerged), setOf("legacy:9"), snapshot))
+        assertEquals(snapshot, findOpenedAlert(listOf(livePrimary), setOf("legacy:9"), snapshot))
+        assertNull(findOpenedAlert(listOf(livePrimary), setOf("missing"), null))
+    }
+
+    @Test fun openAlertIntentRoundTripsStripsTripsAndOmitsOversizedSnapshot() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val alert = ServiceAlert(
+            id = "gtfs:1",
+            headers = mapOf("en" to "Detour"),
+            descriptions = mapOf("en" to "Via Gries"),
+            trips = setOf("trip-1", "trip-2"),
+            lineNames = setOf("201"),
+            observedAt = Instant.ofEpochSecond(1_760_000_000),
+            aliases = setOf("efa:7"),
+        )
+        val other = alert.copy(id = "gtfs:2")
+        val intent = MainActivity.openAlertIntent(context, alert)
+        val otherIntent = MainActivity.openAlertIntent(context, other)
+        assertTrue(intent.data != otherIntent.data)
+
+        val parsed = MainActivity.parseAlertIntent(intent)
+        assertNotNull(parsed)
+        assertEquals("gtfs:1", parsed!!.id)
+        assertEquals(setOf("gtfs:1", "efa:7"), parsed.ids)
+        val decoded = Codec.alert(parsed.snapshot!!)
+        assertNotNull(decoded)
+        assertTrue(decoded!!.trips.isEmpty())
+        assertEquals("Detour", decoded.headers["en"])
+
+        val huge = alert.copy(descriptions = mapOf("en" to "x".repeat(MainActivity.MAX_ALERT_SNAPSHOT_CHARS + 100)))
+        val hugeParsed = MainActivity.parseAlertIntent(MainActivity.openAlertIntent(context, huge))
+        assertNotNull(hugeParsed)
+        assertEquals("gtfs:1", hugeParsed!!.id)
+        assertNull(hugeParsed.snapshot)
+
+        val badIntent = android.content.Intent(context, MainActivity::class.java)
+            .putExtra("org.southtyrol.transit.ALERT_ID", "gtfs:1\nbad")
+        assertNull(MainActivity.parseAlertIntent(badIntent))
     }
 
     @Test fun tripNoticesCollapseToTheCount() {

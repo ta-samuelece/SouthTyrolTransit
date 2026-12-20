@@ -43,6 +43,7 @@ import org.southtyrol.transit.data.SettingsRepository
 import org.southtyrol.transit.data.UserDao
 import org.southtyrol.transit.model.DataError
 import org.southtyrol.transit.model.DataException
+import org.southtyrol.transit.model.ServiceAlert
 import org.southtyrol.transit.model.localized
 import java.time.Instant
 import java.util.concurrent.TimeUnit
@@ -83,6 +84,13 @@ object Notifications {
 
     fun openAppIntent(context: Context): PendingIntent = PendingIntent.getActivity(
         context, 0, Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+    )
+
+    fun openAlertIntent(context: Context, alert: ServiceAlert): PendingIntent = PendingIntent.getActivity(
+        context,
+        alert.id.hashCode(),
+        MainActivity.openAlertIntent(context, alert),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 }
@@ -233,7 +241,7 @@ class AlertCheckWorker @AssistedInject constructor(
                 .setContentTitle(alert.headers.localized(textLang).ifBlank { applicationContext.getString(R.string.alerts_title) })
                 .setContentText(alert.descriptions.localized(textLang))
                 .setStyle(NotificationCompat.BigTextStyle().bigText(alert.descriptions.localized(textLang)))
-                .setContentIntent(Notifications.openAppIntent(applicationContext))
+                .setContentIntent(Notifications.openAlertIntent(applicationContext, alert))
                 .setAutoCancel(true)
                 .build()
             try {

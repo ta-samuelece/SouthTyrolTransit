@@ -114,37 +114,46 @@ object Codec {
         Line(o.str("key"), o.str("name"), TransportMode.valueOf(o.str("mode")), emptyList(), o.str("long"), o["color"]?.jsonPrimitive?.longOrNull, o["text"]?.jsonPrimitive?.longOrNull)
     }.getOrNull()?.takeIf { it.key.isNotBlank() }
 
+    fun alert(a: ServiceAlert): String = alertObject(a).toString()
+
+    fun alert(text: String): ServiceAlert? = runCatching { alert(json.parseToJsonElement(text).jsonObject) }.getOrNull()
+
     fun alerts(list: List<ServiceAlert>): String = buildJsonArray {
-        for (a in list) add(buildJsonObject {
-            put("id", a.id); put("source", a.source.name); put("effect", a.effect); put("cause", a.cause); put("severity", a.severity)
-            put("observedAt", a.observedAt.epochSecond)
-            put("headers", JsonObject(a.headers.mapValues { JsonPrimitive(it.value) }))
-            put("descriptions", JsonObject(a.descriptions.mapValues { JsonPrimitive(it.value) }))
-            put("urls", JsonObject(a.urls.mapValues { JsonPrimitive(it.value) }))
-            put("routes", JsonArray(a.routes.map(::JsonPrimitive))); put("stops", JsonArray(a.stops.map(::JsonPrimitive)))
-            put("trips", JsonArray(a.trips.map(::JsonPrimitive))); put("lines", JsonArray(a.lineNames.map(::JsonPrimitive)))
-            put("periods", JsonArray(a.periods.map { (s, e) -> JsonArray(listOf(JsonPrimitive(s?.epochSecond), JsonPrimitive(e?.epochSecond))) }))
-        })
+        for (a in list) add(alertObject(a))
     }.toString()
 
     fun alerts(text: String): List<ServiceAlert> = runCatching {
-        json.parseToJsonElement(text).jsonArray.map { e ->
-            val o = e.jsonObject
-            fun map(k: String) = (o[k] as? JsonObject)?.mapValues { it.value.jsonPrimitive.content }.orEmpty()
-            fun set(k: String) = (o[k] as? JsonArray)?.map { it.jsonPrimitive.content }?.toSet().orEmpty()
-            ServiceAlert(
-                id = o.str("id"), headers = map("headers"), descriptions = map("descriptions"), routes = set("routes"), stops = set("stops"),
-                trips = set("trips"), lineNames = set("lines"),
-                periods = (o["periods"] as? JsonArray)?.map { p ->
-                    val arr = p.jsonArray
-                    arr[0].jsonPrimitive.longOrNull?.let(Instant::ofEpochSecond) to arr[1].jsonPrimitive.longOrNull?.let(Instant::ofEpochSecond)
-                }.orEmpty(),
-                observedAt = Instant.ofEpochSecond(o["observedAt"]?.jsonPrimitive?.longOrNull ?: 0),
-                effect = o.str("effect"), cause = o.str("cause"), severity = o.str("severity"), urls = map("urls"),
-                source = runCatching { AlertSource.valueOf(o.str("source")) }.getOrDefault(AlertSource.EFA),
-            )
-        }
+        json.parseToJsonElement(text).jsonArray.map { alert(it.jsonObject) }
     }.getOrDefault(emptyList())
+
+    private fun alertObject(a: ServiceAlert) = buildJsonObject {
+        put("id", a.id); put("source", a.source.name); put("effect", a.effect); put("cause", a.cause); put("severity", a.severity)
+        put("observedAt", a.observedAt.epochSecond)
+        put("headers", JsonObject(a.headers.mapValues { JsonPrimitive(it.value) }))
+        put("descriptions", JsonObject(a.descriptions.mapValues { JsonPrimitive(it.value) }))
+        put("urls", JsonObject(a.urls.mapValues { JsonPrimitive(it.value) }))
+        put("routes", JsonArray(a.routes.map(::JsonPrimitive))); put("stops", JsonArray(a.stops.map(::JsonPrimitive)))
+        put("trips", JsonArray(a.trips.map(::JsonPrimitive))); put("lines", JsonArray(a.lineNames.map(::JsonPrimitive)))
+        if (a.aliases.isNotEmpty()) put("aliases", JsonArray(a.aliases.map(::JsonPrimitive)))
+        put("periods", JsonArray(a.periods.map { (s, e) -> JsonArray(listOf(JsonPrimitive(s?.epochSecond), JsonPrimitive(e?.epochSecond))) }))
+    }
+
+    private fun alert(o: JsonObject): ServiceAlert {
+        fun map(k: String) = (o[k] as? JsonObject)?.mapValues { it.value.jsonPrimitive.content }.orEmpty()
+        fun set(k: String) = (o[k] as? JsonArray)?.map { it.jsonPrimitive.content }?.toSet().orEmpty()
+        return ServiceAlert(
+            id = o.str("id"), headers = map("headers"), descriptions = map("descriptions"), routes = set("routes"), stops = set("stops"),
+            trips = set("trips"), lineNames = set("lines"),
+            periods = (o["periods"] as? JsonArray)?.map { p ->
+                val arr = p.jsonArray
+                arr[0].jsonPrimitive.longOrNull?.let(Instant::ofEpochSecond) to arr[1].jsonPrimitive.longOrNull?.let(Instant::ofEpochSecond)
+            }.orEmpty(),
+            observedAt = Instant.ofEpochSecond(o["observedAt"]?.jsonPrimitive?.longOrNull ?: 0),
+            effect = o.str("effect"), cause = o.str("cause"), severity = o.str("severity"), urls = map("urls"),
+            source = runCatching { AlertSource.valueOf(o.str("source")) }.getOrDefault(AlertSource.EFA),
+            aliases = set("aliases"),
+        )
+    }
 
     private fun JsonObject.str(key: String) = (this[key] as? JsonPrimitive)?.contentOrNull.orEmpty()
 }

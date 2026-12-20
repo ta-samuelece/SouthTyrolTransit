@@ -56,6 +56,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -92,10 +93,13 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import org.southtyrol.transit.R
 import org.southtyrol.transit.data.AlertMatcher
 import org.southtyrol.transit.data.AlertRepository
 import org.southtyrol.transit.data.AlertsState
+import org.southtyrol.transit.data.Codec
 import org.southtyrol.transit.data.LanguageProvider
 import org.southtyrol.transit.data.LineRepository
 import org.southtyrol.transit.data.SavedKind
@@ -111,6 +115,7 @@ import org.southtyrol.transit.design.TransitLoading
 import org.southtyrol.transit.design.rememberNow
 import org.southtyrol.transit.di.AppLanguage
 import org.southtyrol.transit.feature.common.AlertCard
+import org.southtyrol.transit.feature.common.AlertSheet
 import org.southtyrol.transit.feature.common.PollWhileVisible
 import org.southtyrol.transit.feature.common.groupShape
 import org.southtyrol.transit.feature.common.rememberQueryFieldState
@@ -119,6 +124,7 @@ import org.southtyrol.transit.model.Line
 import org.southtyrol.transit.model.ServiceAlert
 import org.southtyrol.transit.model.localized
 import org.southtyrol.transit.ui.Navigator
+import org.southtyrol.transit.ui.OpenedAlert
 import javax.inject.Inject
 
 /** The alerts with the saved lines and stops, in their saved order; [savedStops] maps station key to name. */
@@ -130,6 +136,10 @@ data class AlertsUi(val state: AlertsState, val savedStops: Map<String, String>,
  */
 data class AlertScope(val lines: Set<String>, val stops: List<String>, val routes: Map<String, org.southtyrol.transit.model.Route> = emptyMap())
 
+/** Live alert matching any id in [targetIds] (including merged aliases), falling back to [snapshot]. */
+internal fun findOpenedAlert(alerts: List<ServiceAlert>, targetIds: Set<String>, snapshot: ServiceAlert?): ServiceAlert? =
+    alerts.firstOrNull { alert -> alert.allIds.any { it in targetIds } } ?: snapshot
+
 @HiltViewModel
 class AlertsViewModel @Inject constructor(
     private val alerts: AlertRepository,
@@ -140,6 +150,7 @@ class AlertsViewModel @Inject constructor(
     private val handle: androidx.lifecycle.SavedStateHandle,
 ) : ViewModel() {
     private var resolvedLines: Map<String, Line?> = emptyMap()
+    private val scopeLock = Mutex()
     private val routes = HashMap<String, org.southtyrol.transit.model.Route>()
     private val stopNames = HashMap<String, String?>()
     /** Lines named only in planner notices (no GTFS route id), looked up by their public name. */
@@ -152,27 +163,39 @@ class AlertsViewModel @Inject constructor(
     /** GTFS route ids and stop ids resolved to names so alerts can be filtered by line or stop. */
     val scopes: StateFlow<Map<String, AlertScope>> = alerts.state.map { state ->
         val lang = language.current()
-        val missingRoutes = state.alerts.flatMap { it.routes }.filter { it !in routes }.toSet()
-        if (missingRoutes.isNotEmpty()) runCatching { schedule.routes(missingRoutes) }.getOrNull()?.let { routes.putAll(it) }
-        state.alerts.associate { alert ->
-            val stations = alert.stops.filter { it.count { c -> c == ':' } == 2 }.toSet()
-            for (key in stations) if (key !in stopNames) stopNames[key] = runCatching { schedule.stop(key, lang)?.name }.getOrNull()
-            val named = alert.routes.mapNotNull { id -> routes[id]?.let { r -> r.shortName.ifBlank { r.longName } to r } }.filter { it.first.isNotBlank() }.toMap()
-            // Planner notices name lines without a route id: find the line by name so its badge gets the
-            // right mode icon and colour (the first exact match; none when the timetable is missing).
-            val byName = alert.lineNames.filter { it !in named }.mapNotNull { name ->
-                val line = linesByName.getOrPut(name) {
-                    runCatching { lines.search(name) }.getOrNull()?.firstOrNull { it.name.equals(name, ignoreCase = true) }
-                }
-                line?.let { name to org.southtyrol.transit.model.Route(it.key, it.name, it.longName, it.mode, color = it.color, textColor = it.textColor) }
-            }
-            alert.id to AlertScope(
-                alert.lineNames + named.keys,
-                stations.mapNotNull { stopNames[it] }.distinct().sorted(),
-                named + byName,
-            )
+        scopeLock.withLock {
+            val missingRoutes = state.alerts.flatMap { it.routes }.filter { it !in routes }.toSet()
+            if (missingRoutes.isNotEmpty()) runCatching { schedule.routes(missingRoutes) }.getOrNull()?.let { routes.putAll(it) }
+            state.alerts.associate { alert -> alert.id to resolveScope(alert, lang) }
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap())
+
+    suspend fun scopeFor(alert: ServiceAlert): AlertScope = scopeLock.withLock {
+        resolveScope(alert, language.current(), fetchRoutes = true)
+    }
+
+    private suspend fun resolveScope(alert: ServiceAlert, lang: String, fetchRoutes: Boolean = false): AlertScope {
+        if (fetchRoutes) {
+            val missingRoutes = alert.routes.filter { it !in routes }.toSet()
+            if (missingRoutes.isNotEmpty()) runCatching { schedule.routes(missingRoutes) }.getOrNull()?.let { routes.putAll(it) }
+        }
+        val stations = alert.stops.filter { it.count { c -> c == ':' } == 2 }.toSet()
+        for (key in stations) if (key !in stopNames) stopNames[key] = runCatching { schedule.stop(key, lang)?.name }.getOrNull()
+        val named = alert.routes.mapNotNull { id -> routes[id]?.let { r -> r.shortName.ifBlank { r.longName } to r } }.filter { it.first.isNotBlank() }.toMap()
+        // Planner notices name lines without a route id: find the line by name so its badge gets the
+        // right mode icon and colour (the first exact match; none when the timetable is missing).
+        val byName = alert.lineNames.filter { it !in named }.mapNotNull { name ->
+            val line = linesByName.getOrPut(name) {
+                runCatching { lines.search(name) }.getOrNull()?.firstOrNull { it.name.equals(name, ignoreCase = true) }
+            }
+            line?.let { name to org.southtyrol.transit.model.Route(it.key, it.name, it.longName, it.mode, color = it.color, textColor = it.textColor) }
+        }
+        return AlertScope(
+            alert.lineNames + named.keys,
+            stations.mapNotNull { stopNames[it] }.distinct().sorted(),
+            named + byName,
+        )
+    }
 
     fun matches(alert: ServiceAlert, scope: AlertScope?, query: String, language: String): Boolean {
         val q = org.southtyrol.transit.model.TextNormalizer.key(query)
@@ -209,7 +232,12 @@ private enum class AlertFilter { ALL, LINES, STOPS }
  * "In force now" and "Coming up".
  */
 @Composable
-fun AlertsScreen(navigator: Navigator, viewModel: AlertsViewModel = hiltViewModel()) {
+fun AlertsScreen(
+    navigator: Navigator,
+    openAlert: OpenedAlert? = null,
+    onAlertOpened: () -> Unit = {},
+    viewModel: AlertsViewModel = hiltViewModel(),
+) {
     val ui by viewModel.ui.collectAsStateWithLifecycle()
     val scopes by viewModel.scopes.collectAsStateWithLifecycle()
     val query by viewModel.query.collectAsStateWithLifecycle()
@@ -218,6 +246,17 @@ fun AlertsScreen(navigator: Navigator, viewModel: AlertsViewModel = hiltViewMode
     var searching by rememberSaveable { mutableStateOf(query.isNotEmpty()) }
     var focusSearch by remember { mutableStateOf(false) }
     var refreshing by remember { mutableStateOf(false) }
+    // An alert opened from a notification, kept across rotation while its sheet is open.
+    var sheetAlertId by rememberSaveable { mutableStateOf<String?>(null) }
+    var sheetAlertIds by rememberSaveable { mutableStateOf(ArrayList<String>()) }
+    var sheetAlertJson by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(openAlert) {
+        val opened = openAlert ?: return@LaunchedEffect
+        sheetAlertId = opened.id
+        sheetAlertIds = ArrayList(opened.ids)
+        sheetAlertJson = opened.snapshot
+        onAlertOpened()
+    }
     val scope = rememberCoroutineScope()
     val now = rememberNow(60_000)
     val language = AppLanguage.textLanguages()
@@ -379,6 +418,41 @@ fun AlertsScreen(navigator: Navigator, viewModel: AlertsViewModel = hiltViewMode
                 }
             }
         }
+    }
+    val openedId = sheetAlertId
+    if (openedId != null) {
+        val currentUi = ui
+        val targetIds = remember(openedId, sheetAlertIds) { sheetAlertIds.toSet() + openedId }
+        val snapshot = remember(sheetAlertJson) { sheetAlertJson?.let(Codec::alert) }
+        val shownAlert = findOpenedAlert(currentUi?.state?.alerts.orEmpty(), targetIds, snapshot)
+        val knownScope = shownAlert?.let { scopes[it.id] }
+        val fallbackScope by produceState<AlertScope?>(initialValue = null, shownAlert, knownScope) {
+            value = if (shownAlert != null && knownScope == null) viewModel.scopeFor(shownAlert) else null
+        }
+        val alertScope = knownScope ?: fallbackScope
+        val dismissSheet = {
+            sheetAlertId = null
+            sheetAlertIds = ArrayList()
+            sheetAlertJson = null
+        }
+        AlertSheet(
+            alerts = listOfNotNull(shownAlert),
+            language = language,
+            now = now,
+            onDismiss = dismissSheet,
+            onLine = { name -> dismissSheet(); viewModel.query(name); searching = true },
+            lineNames = { alert -> alertScope?.lines ?: alert.lineNames },
+            stopNames = { alertScope?.stops.orEmpty() },
+            lineRoutes = { alertScope?.routes.orEmpty() },
+            empty = {
+                if (currentUi == null || currentUi.state.fetchedAt == null) TransitLoading()
+                else Text(
+                    stringResource(R.string.journey_notice_unavailable),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            },
+        )
     }
 }
 

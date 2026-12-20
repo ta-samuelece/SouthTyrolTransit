@@ -11,6 +11,8 @@ import androidx.compose.ui.Modifier
 import androidx.test.core.app.ApplicationProvider
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -18,6 +20,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
@@ -44,6 +47,8 @@ import org.southtyrol.transit.feature.common.searchPending
 import org.southtyrol.transit.feature.stop.boardTitle
 import org.southtyrol.transit.feature.trip.TripNoticesCard
 import org.southtyrol.transit.feature.journey.JourneyCard
+import org.southtyrol.transit.data.UserSettings
+import org.southtyrol.transit.feature.map.MapLayersSheet
 import org.southtyrol.transit.feature.onboarding.OnboardingContent
 import org.southtyrol.transit.feature.onboarding.OnboardingStep
 import org.southtyrol.transit.feature.planner.RequestCodec
@@ -340,5 +345,43 @@ class UiComponentsTest {
         compose.onNodeWithText("Plan").assertIsDisplayed().assertIsNotSelected()
         compose.onNodeWithText("Map").assertIsDisplayed().assertIsSelected()
         compose.onNodeWithText("Alerts").assertIsDisplayed().assertIsNotSelected()
+    }
+
+    @Test fun mapLayersSheetTogglesStopLabelsAndDisablesThemWithoutStops() {
+        var toggledTo: Boolean? = null
+        compose.setContent {
+            TransitTheme(dynamicColor = false) {
+                MapLayersSheet(
+                    prefs = UserSettings(showStops = true, showStopLabels = true),
+                    hidden = emptySet(),
+                    onMapBase = {},
+                    onStops = {},
+                    onStopLabels = { toggledTo = it },
+                    onVehicles = {},
+                    onLayer = { _, _ -> },
+                    onDismiss = {},
+                )
+            }
+        }
+        compose.onNodeWithText("Stop labels").performScrollTo().assertIsDisplayed().assertIsEnabled().performClick()
+        assertEquals(false, toggledTo)
+    }
+
+    @Test fun mapLayersSheetDisablesStopLabelsWhenStopsAreOff() {
+        compose.setContent {
+            TransitTheme(dynamicColor = false) {
+                MapLayersSheet(
+                    prefs = UserSettings(showStops = false, showStopLabels = true),
+                    hidden = emptySet(),
+                    onMapBase = {},
+                    onStops = {},
+                    onStopLabels = {},
+                    onVehicles = {},
+                    onLayer = { _, _ -> },
+                    onDismiss = {},
+                )
+            }
+        }
+        compose.onNodeWithText("Stop labels").performScrollTo().assertIsDisplayed().assertIsNotEnabled()
     }
 }

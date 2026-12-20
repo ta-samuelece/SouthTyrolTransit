@@ -31,6 +31,8 @@ import org.maplibre.android.gestures.MoveGestureDetector
 import org.maplibre.android.gestures.RotateGestureDetector
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.geometry.LatLngBounds
+import org.maplibre.android.maps.ImageContent
+import org.maplibre.android.maps.ImageStretches
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapLibreMapOptions
 import org.maplibre.android.maps.MapView
@@ -74,6 +76,10 @@ private const val L_STOP_CLUSTER_COUNT = "st-stop-cluster-count"
 private const val L_STOPS = "st-stops-layer"
 private const val L_STOP_DISC = "st-stops-disc"
 private const val L_STOP_DISC_PLAIN = "st-stops-plain-disc"
+private const val L_STOP_LABELS = "st-stops-label"
+private const val L_STOP_LABELS_PLAIN = "st-stops-plain-label"
+private const val STOP_CHIP = "stop-chip"
+private const val STOP_CHIP_SELECTED = "stop-chip-selected"
 private const val STOP_ALERT_DOT = "stop-alert-dot"
 private const val STOP_ALERT_MARK = "stop-alert-mark"
 private const val L_POIS = "st-pois-layer"
@@ -270,7 +276,11 @@ internal fun MapLibreTransitMap(
                     if (geometry != null) map.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(geometry.latitude(), geometry.longitude()), map.cameraPosition.zoom + 2))
                     return@addOnMapClickListener true
                 }
-                val hit = map.queryRenderedFeatures(box, L_VEHICLES, L_VEHICLE_DOT, L_POIS, L_POI_POINTS, L_STOP_DISC, L_STOP_DISC_PLAIN, L_STOPS, L_STOPS_PLAIN).firstNotNullOfOrNull { f -> f.getStringProperty("id")?.let(holder::marker) }
+                val hit = map.queryRenderedFeatures(
+                    box,
+                    L_VEHICLES, L_VEHICLE_DOT, L_POIS, L_POI_POINTS,
+                    L_STOP_DISC, L_STOP_DISC_PLAIN, L_STOPS, L_STOPS_PLAIN, L_STOP_LABELS, L_STOP_LABELS_PLAIN,
+                ).firstNotNullOfOrNull { f -> f.getStringProperty("id")?.let(holder::marker) }
                 if (hit != null) clickHandler(hit)
                 hit != null
             }
@@ -287,6 +297,17 @@ internal fun MapLibreTransitMap(
                     loaded.addImage(USER_CONE, it.userCone())
                     loaded.addImage(STOP_ALERT_DOT, it.stopAlert(withMark = false))
                     loaded.addImage(STOP_ALERT_MARK, it.stopAlert(withMark = true))
+                    fun registerChip(name: String, chip: ChipImage) {
+                        loaded.addImage(
+                            name,
+                            chip.bitmap,
+                            chip.stretchX.map { s -> ImageStretches(s.first, s.second) },
+                            chip.stretchY.map { s -> ImageStretches(s.first, s.second) },
+                            ImageContent(chip.content.left, chip.content.top, chip.content.right, chip.content.bottom),
+                        )
+                    }
+                    registerChip(STOP_CHIP, it.stopChip(selected = false))
+                    registerChip(STOP_CHIP_SELECTED, it.stopChip(selected = true))
                 }
                 holder.added.clear()
                 holder.style = loaded
@@ -308,6 +329,23 @@ internal fun MapLibreTransitMap(
         val stopFeatures = content.stops.map { it.toStopFeature(loaded, images, holder.added) }
         loaded.getSourceAs<GeoJsonSource>(SRC_STOPS)?.setGeoJson(FeatureCollection.fromFeatures(if (content.clusterStops) stopFeatures else emptyList()))
         loaded.getSourceAs<GeoJsonSource>(SRC_STOPS_PLAIN)?.setGeoJson(FeatureCollection.fromFeatures(if (content.clusterStops) emptyList() else stopFeatures))
+    }
+    LaunchedEffect(content.stopLabels, styleVersion) {
+        val loaded = holder.style?.takeIf { it.isFullyLoaded } ?: return@LaunchedEffect
+        for (id in listOf(L_STOP_LABELS, L_STOP_LABELS_PLAIN)) {
+            val layer = loaded.getLayerAs<SymbolLayer>(id) ?: continue
+            when (content.stopLabels) {
+                StopLabels.OFF -> layer.setProperties(PropertyFactory.visibility(Property.NONE))
+                StopLabels.ZOOMED -> {
+                    layer.minZoom = STOP_LABEL_ZOOM
+                    layer.setProperties(PropertyFactory.visibility(Property.VISIBLE))
+                }
+                StopLabels.ALWAYS -> {
+                    layer.minZoom = 0f
+                    layer.setProperties(PropertyFactory.visibility(Property.VISIBLE))
+                }
+            }
+        }
     }
     LaunchedEffect(content.vehicles, styleVersion) {
         holder.vehicleMarkers = content.vehicles.associateBy { it.id }
@@ -573,8 +611,8 @@ private fun installLayers(style: Style, dark: Boolean) {
             PropertyFactory.textAllowOverlap(true),
         ),
     )
-    addStopLayers(style, SRC_STOPS, L_STOPS, L_STOP_DISC, smallestZoom = 12f, smallestRadius = 3.5f, dark = dark)
-    addStopLayers(style, SRC_STOPS_PLAIN, L_STOPS_PLAIN, L_STOP_DISC_PLAIN, smallestZoom = 8f, smallestRadius = 3f, dark = dark)
+    addStopLayers(style, SRC_STOPS, L_STOPS, L_STOP_DISC, L_STOP_LABELS, smallestZoom = 12f, smallestRadius = 3.5f, dark = dark)
+    addStopLayers(style, SRC_STOPS_PLAIN, L_STOPS_PLAIN, L_STOP_DISC_PLAIN, L_STOP_LABELS_PLAIN, smallestZoom = 8f, smallestRadius = 3f, dark = dark)
     // Mobility points (marker images, shown from the town zoom) and journey endpoints (plain circles).
     style.addLayer(
         CircleLayer(L_POI_POINTS, SRC_POIS).withFilter(not(has("icon"))).withProperties(
@@ -701,7 +739,7 @@ private const val DISC_SIZE_AT_SWITCH = 0.85f
  * [STOP_DISC_ZOOM], where their disc image takes over), the station discs and the alert badge. Every
  * zoom expression is the top level of its property, with the per-stop choice inside each stop.
  */
-private fun addStopLayers(style: Style, source: String, dotLayer: String, discLayer: String, smallestZoom: Float, smallestRadius: Float, dark: Boolean) {
+private fun addStopLayers(style: Style, source: String, dotLayer: String, discLayer: String, labelLayer: String, smallestZoom: Float, smallestRadius: Float, dark: Boolean) {
     fun flag(name: String) = Expression.eq(get(name), literal(true))
     // Plain sources have no clusters; the same filter is harmless there.
     fun filter(vararg extra: Expression): Expression = Expression.all(not(has("point_count")), *extra)
@@ -778,5 +816,57 @@ private fun addStopLayers(style: Style, source: String, dotLayer: String, discLa
             PropertyFactory.iconIgnorePlacement(true),
             PropertyFactory.iconOpacity(base),
         ),
+    )
+    // Tonal map chip label beside each stop dot/disc; visibility and minZoom are driven by MapContent.stopLabels.
+    val selected = flag("selected")
+    val chipImage = Expression.switchCase(selected, literal(STOP_CHIP_SELECTED), literal(STOP_CHIP))
+    val textColor = Expression.switchCase(
+        selected,
+        Expression.color(stopLabelTextColor(dark, selected = true)),
+        Expression.color(stopLabelTextColor(dark, selected = false)),
+    )
+    val sortKey = Expression.switchCase(
+        selected, literal(0f),
+        saved, literal(1f),
+        disc, literal(2f),
+        flag("stale"), literal(4f),
+        literal(3f),
+    )
+    style.addLayer(
+        SymbolLayer(labelLayer, source)
+            .withFilter(filter(Expression.neq(get("label"), literal(""))))
+            .withProperties(
+                PropertyFactory.visibility(Property.NONE),
+                PropertyFactory.textField(get("label")),
+                PropertyFactory.textFont(arrayOf(FONT)),
+                PropertyFactory.textSize(11.5f),
+                PropertyFactory.textColor(textColor),
+                PropertyFactory.textMaxWidth(11f),
+                PropertyFactory.textJustify(Property.TEXT_JUSTIFY_AUTO),
+                PropertyFactory.textVariableAnchor(
+                    arrayOf(
+                        Property.TEXT_ANCHOR_LEFT,
+                        Property.TEXT_ANCHOR_RIGHT,
+                        Property.TEXT_ANCHOR_TOP,
+                        Property.TEXT_ANCHOR_BOTTOM,
+                    ),
+                ),
+                PropertyFactory.textRadialOffset(
+                    Expression.switchCase(
+                        disc, literal(2.15f),
+                        saved, literal(2.0f),
+                        literal(1.75f),
+                    ),
+                ),
+                PropertyFactory.iconImage(chipImage),
+                PropertyFactory.iconTextFit(Property.ICON_TEXT_FIT_BOTH),
+                PropertyFactory.iconAllowOverlap(false),
+                PropertyFactory.textAllowOverlap(false),
+                PropertyFactory.textPadding(3f),
+                PropertyFactory.iconPadding(3f),
+                PropertyFactory.iconOpacity(base),
+                PropertyFactory.textOpacity(base),
+                PropertyFactory.symbolSortKey(sortKey),
+            ),
     )
 }

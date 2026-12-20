@@ -74,6 +74,8 @@ data class UserSettings(
     val showVehicles: Boolean = true,
     val startTab: StartTab = StartTab.PLAN,
     val showStops: Boolean = true,
+    /** Show stop name chips on the main map when zoomed in (always shown on embedded route maps). */
+    val showStopLabels: Boolean = true,
     val locateButton: LocateButtonPosition = LocateButtonPosition.BOTTOM_END,
     val searchBar: SearchBarPosition = SearchBarPosition.BOTTOM,
     val mapBase: MapBase = MapBase.STANDARD,
@@ -123,6 +125,7 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
         val vehicles = booleanPreferencesKey("showVehicles")
         val startTab = stringPreferencesKey("startTab")
         val stops = booleanPreferencesKey("showStops")
+        val stopLabels = booleanPreferencesKey("showStopLabels")
         val locate = stringPreferencesKey("locateButton")
         val searchBar = stringPreferencesKey("searchBar")
         val mapBase = stringPreferencesKey("mapBase")
@@ -154,6 +157,7 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
                 showVehicles = p[Keys.vehicles] ?: true,
                 startTab = p[Keys.startTab]?.let { runCatching { StartTab.valueOf(it) }.getOrNull() }?.let { if (it == StartTab.DEPARTURES) StartTab.MAP else it } ?: StartTab.PLAN,
                 showStops = p[Keys.stops] ?: true,
+                showStopLabels = p[Keys.stopLabels] ?: true,
                 locateButton = p[Keys.locate]?.let { runCatching { LocateButtonPosition.valueOf(it) }.getOrNull() } ?: LocateButtonPosition.BOTTOM_END,
                 searchBar = p[Keys.searchBar]?.let { runCatching { SearchBarPosition.valueOf(it) }.getOrNull() } ?: SearchBarPosition.BOTTOM,
                 mapBase = p[Keys.mapBase]?.let { runCatching { MapBase.valueOf(it) }.getOrNull() } ?: MapBase.STANDARD,
@@ -184,6 +188,7 @@ class SettingsRepository(private val store: DataStore<Preferences>) {
     suspend fun setShowVehicles(value: Boolean) { store.edit { it[Keys.vehicles] = value } }
     suspend fun setStartTab(value: StartTab) { store.edit { it[Keys.startTab] = value.name } }
     suspend fun setShowStops(value: Boolean) { store.edit { it[Keys.stops] = value } }
+    suspend fun setShowStopLabels(value: Boolean) { store.edit { it[Keys.stopLabels] = value } }
     suspend fun setLocateButton(value: LocateButtonPosition) { store.edit { it[Keys.locate] = value.name } }
     suspend fun setSearchBar(value: SearchBarPosition) { store.edit { it[Keys.searchBar] = value.name } }
     suspend fun setMapBase(value: MapBase) { store.edit { it[Keys.mapBase] = value.name } }

@@ -140,6 +140,7 @@ import org.southtyrol.transit.map.CameraFollow
 import org.southtyrol.transit.map.CameraRequest
 import org.southtyrol.transit.map.MapGesture
 import org.southtyrol.transit.map.MapContent
+import org.southtyrol.transit.map.StopLabels
 import org.southtyrol.transit.map.MapMarker
 import org.southtyrol.transit.map.MapAttribution
 import org.southtyrol.transit.map.MapViewport
@@ -317,6 +318,7 @@ class MapViewModel @Inject constructor(
     // The layers sheet: the same settings as Settings > Map.
     fun mapBase(value: MapBase) = viewModelScope.launch { settings.setMapBase(value) }
     fun showStops(value: Boolean) = viewModelScope.launch { settings.setShowStops(value) }
+    fun showStopLabels(value: Boolean) = viewModelScope.launch { settings.setShowStopLabels(value) }
     fun showVehicles(value: Boolean) = viewModelScope.launch { settings.setShowVehicles(value) }
     fun layer(kind: MobilityKind, on: Boolean) = viewModelScope.launch {
         val current = prefs.value.mobilityLayers
@@ -462,7 +464,7 @@ fun MapScreen(navigator: Navigator, viewModel: MapViewModel = hiltViewModel(), s
         fun marker(s: Stop, saved: Boolean): MapMarker {
             val mode = stopModes[s.id]
             return MapMarker(
-                s.id, s.point, MarkerKind.STOP, mode = mode, color = mode?.let(ModeColors::container), selected = s.id == selectedId, highlighted = saved,
+                s.id, s.point, MarkerKind.STOP, label = s.name, mode = mode, color = mode?.let(ModeColors::container), selected = s.id == selectedId, highlighted = saved,
                 alert = activeAlerts.any { org.southtyrol.transit.data.AlertMatcher.affectsStop(it, s.id) },
             )
         }
@@ -500,8 +502,14 @@ fun MapScreen(navigator: Navigator, viewModel: MapViewModel = hiltViewModel(), s
             )
         }
     }
-    val content = remember(stopMarkers, vehicleMarkers, poiMarkers) {
-        MapContent(stops = stopMarkers, clusterStops = false, vehicles = vehicleMarkers, pois = poiMarkers)
+    val content = remember(stopMarkers, vehicleMarkers, poiMarkers, showStops, prefs.showStopLabels) {
+        MapContent(
+            stops = stopMarkers,
+            clusterStops = false,
+            vehicles = vehicleMarkers,
+            pois = poiMarkers,
+            stopLabels = if (showStops && prefs.showStopLabels) StopLabels.ZOOMED else StopLabels.OFF,
+        )
     }
 
     val bottomBarPadding = org.southtyrol.transit.ui.LocalBottomBarPadding.current
@@ -601,7 +609,7 @@ fun MapScreen(navigator: Navigator, viewModel: MapViewModel = hiltViewModel(), s
     val deadLayers by viewModel.deadLayers.collectAsStateWithLifecycle()
     if (layersOpen) MapLayersSheet(
         prefs, deadLayers,
-        onMapBase = viewModel::mapBase, onStops = viewModel::showStops, onVehicles = viewModel::showVehicles, onLayer = viewModel::layer,
+        onMapBase = viewModel::mapBase, onStops = viewModel::showStops, onStopLabels = viewModel::showStopLabels, onVehicles = viewModel::showVehicles, onLayer = viewModel::layer,
         onDismiss = { layersOpen = false },
     )
 

@@ -59,6 +59,9 @@ data class UserLocation(val point: Point, val accuracyMeters: Float? = null, val
 @Immutable
 data class MapPolyline(val id: String, val points: List<Point>, val color: Long, val widthDp: Float = 5f, val dashed: Boolean = false, val opacity: Float = 1f)
 
+/** When stop name chips appear beside stop dots on the map. */
+enum class StopLabels { OFF, ZOOMED, ALWAYS }
+
 @Immutable
 data class MapContent(
     val stops: List<MapMarker> = emptyList(),
@@ -66,6 +69,7 @@ data class MapContent(
     val pois: List<MapMarker> = emptyList(),
     val lines: List<MapPolyline> = emptyList(),
     val clusterStops: Boolean = true,
+    val stopLabels: StopLabels = StopLabels.OFF,
 )
 
 /** One-shot camera instruction; a new [key] re-applies an otherwise identical request. */

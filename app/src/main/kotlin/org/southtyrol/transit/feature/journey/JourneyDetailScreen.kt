@@ -101,6 +101,7 @@ import org.southtyrol.transit.design.TransitLoading
 import org.southtyrol.transit.design.rememberNow
 import org.southtyrol.transit.map.CameraRequest
 import org.southtyrol.transit.map.MapContent
+import org.southtyrol.transit.map.StopLabels
 import org.southtyrol.transit.map.MapMarker
 import org.southtyrol.transit.map.MapPolyline
 import org.southtyrol.transit.map.MarkerKind
@@ -303,7 +304,7 @@ internal fun rememberJourneyMap(journey: Journey, legRuns: Map<Int, TripDetail>,
             journey.legs.last().to.point?.let { MapMarker("to", it, MarkerKind.DESTINATION, "B") },
         )
     }
-    val mapContent = remember(legLines, endpoints, approaches, legRuns, now, extra) {
+    val mapContent = remember(legLines, endpoints, approaches, legRuns, now, extra, journey) {
         // The approach is drawn under the legs; each vehicle carries its line badge.
         val ahead = approaches.map { (i, a) -> MapPolyline("approach$i", a.approach.path, ModeColors.container(journey.legs[i].mode), 4f, dashed = true) }
         val vehicles = approaches.map { (i, a) ->
@@ -326,7 +327,36 @@ internal fun rememberJourneyMap(journey: Journey, legRuns: Map<Int, TripDetail>,
                 stale = position.estimated,
             )
         }
-        MapContent(pois = endpoints + extra, vehicles = vehicles + riding, lines = ahead + progress.flatMap { it.second.lines })
+        // Transit legs' stops with tonal name chips (always shown on journey maps); deduplicated across transfers.
+        val seenStops = HashSet<String>()
+        val stopMarkers = buildList {
+            for (leg in journey.legs) {
+                if (!leg.mode.isTransit) continue
+                val color = ModeColors.container(leg.mode)
+                val calls = buildList {
+                    add(Triple(leg.from, leg.predictedDeparture ?: leg.departure, leg.mode))
+                    leg.intermediate.forEach { stop ->
+                        val at = stop.predictedDeparture ?: stop.departure ?: stop.predictedArrival ?: stop.arrival
+                        if (at != null) add(Triple(stop.place, at, null))
+                    }
+                    add(Triple(leg.to, leg.predictedArrival ?: leg.arrival, leg.mode))
+                }
+                for ((place, at, mode) in calls) {
+                    val point = place.point?.takeIf { it.isValid } ?: continue
+                    val key = place.stopGlobalId.ifBlank { "${place.name}:${point.latitude}:${point.longitude}" }
+                    if (!seenStops.add(key)) continue
+                    add(MapMarker("stop:$key", point, MarkerKind.STOP, label = place.name, mode = mode, color = color, stale = !at.isAfter(now)))
+                }
+            }
+        }
+        MapContent(
+            stops = stopMarkers,
+            pois = endpoints + extra,
+            vehicles = vehicles + riding,
+            lines = ahead + progress.flatMap { it.second.lines },
+            clusterStops = false,
+            stopLabels = StopLabels.ALWAYS,
+        )
     }
     // An approaching vehicle is still before the boarding stop, so outside the journey's own bounds:
     // re-fit once when a leg's vehicle first appears, to include it and the route it still travels.

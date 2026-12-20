@@ -14,9 +14,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Layers
 import androidx.compose.material.icons.rounded.Map
@@ -29,6 +31,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -71,12 +74,19 @@ internal fun MapLayersSheet(
     hidden: Set<MobilityKind>,
     onMapBase: (MapBase) -> Unit,
     onStops: (Boolean) -> Unit,
+    onStopLabels: (Boolean) -> Unit,
     onVehicles: (Boolean) -> Unit,
     onLayer: (MobilityKind, Boolean) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    ModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(Modifier.padding(start = 24.dp, end = 24.dp, bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    ) {
+        Column(
+            Modifier.verticalScroll(rememberScrollState()).padding(start = 24.dp, end = 24.dp, bottom = 32.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
             Text(stringResource(R.string.settings_map), style = MaterialTheme.typography.titleLarge)
 
             SheetHeader(stringResource(R.string.map_type))
@@ -89,8 +99,9 @@ internal fun MapLayersSheet(
             // The overlays grouped by how the user travels, so the bike layers sit together.
             SheetHeader(stringResource(R.string.map_layers_transit))
             FlexBox(config = { wrap(FlexWrap.Wrap); columnGap(8.dp) }) {
-                ToggleChip(stringResource(R.string.map_layer_stops), prefs.showStops, onStops)
-                ToggleChip(stringResource(R.string.map_layer_vehicles), prefs.showVehicles, onVehicles)
+                ToggleChip(stringResource(R.string.map_layer_stops), prefs.showStops, onChange = onStops)
+                ToggleChip(stringResource(R.string.map_layer_stop_labels), prefs.showStopLabels, enabled = prefs.showStops, onChange = onStopLabels)
+                ToggleChip(stringResource(R.string.map_layer_vehicles), prefs.showVehicles, onChange = onVehicles)
             }
             SheetHeader(stringResource(R.string.map_layers_car))
             FlexBox(config = { wrap(FlexWrap.Wrap); columnGap(8.dp) }) {

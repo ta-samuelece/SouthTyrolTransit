@@ -106,6 +106,7 @@ import org.southtyrol.transit.di.NamesLanguage
 import org.southtyrol.transit.di.NamesLanguageProvider
 import org.southtyrol.transit.map.CameraRequest
 import org.southtyrol.transit.map.MapContent
+import org.southtyrol.transit.map.StopLabels
 import org.southtyrol.transit.map.MapMarker
 import org.southtyrol.transit.map.MarkerKind
 import org.southtyrol.transit.map.MapViewport
@@ -347,9 +348,9 @@ fun MapPickerDialog(
     val dark = LocalDarkTheme.current
     val savedKeys = saved.map { it.id }.toSet()
     val content = remember(stops, saved, user) {
-        val loaded = stops.map { MapMarker(it.id, it.point, MarkerKind.STOP, highlighted = it.id in savedKeys) }
-        val extra = saved.filter { s -> stops.none { it.id == s.id } }.map { MapMarker(it.id, it.point, MarkerKind.STOP, highlighted = true) }
-        MapContent(stops = loaded + extra, clusterStops = false, pois = listOfNotNull(user?.let { MapMarker("me", it, MarkerKind.USER) }))
+        val loaded = stops.map { MapMarker(it.id, it.point, MarkerKind.STOP, label = it.name, highlighted = it.id in savedKeys) }
+        val extra = saved.filter { s -> stops.none { it.id == s.id } }.map { MapMarker(it.id, it.point, MarkerKind.STOP, label = it.name, highlighted = true) }
+        MapContent(stops = loaded + extra, clusterStops = false, stopLabels = StopLabels.ZOOMED, pois = listOfNotNull(user?.let { MapMarker("me", it, MarkerKind.USER) }))
     }
     val byId = remember(stops, saved) { (stops + saved).associateBy { it.id } }
     androidx.compose.runtime.SideEffect(Unit) { viewModel.start(saved.firstOrNull()?.point) }

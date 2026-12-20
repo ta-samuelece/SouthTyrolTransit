@@ -218,6 +218,7 @@
     </plurals>
 
     <string name="map_layer_stops">Haltestellen</string>
+    <string name="map_layer_stop_labels">Haltestellennamen</string>
     <string name="map_layer_vehicles">Live-Fahrzeuge</string>
     <string name="map_layer_parking">Parken</string>
     <string name="map_layer_bikes">Bikesharing</string>
@@ -466,6 +467,7 @@
     <string name="locate_hidden">Ausgeblendet</string>
     <string name="settings_layers_button">Ebenen-Schaltfläche</string>
     <string name="settings_layers_button_hint">Kartentyp und Ebenen, über der Schaltfläche „Mein Standort“</string>
+    <string name="settings_stop_labels_hint">Haltestellennamen beim Hineinzoomen auf der Karte zeigen; auf Fahrtkarten immer sichtbar</string>
     <string name="saved_add_line">Linie hinzufügen</string>
     <string name="saved_lines_need_timetable">Die Liniensuche nutzt den Offline-Fahrplan. Bitte zuerst in den Einstellungen herunterladen.</string>
     <plurals name="trip_notices">

@@ -97,6 +97,7 @@ import org.southtyrol.transit.feature.common.DepartureRow
 import org.southtyrol.transit.feature.common.PollWhileVisible
 import org.southtyrol.transit.map.CameraRequest
 import org.southtyrol.transit.map.MapContent
+import org.southtyrol.transit.map.StopLabels
 import org.southtyrol.transit.map.MapMarker
 import org.southtyrol.transit.map.MapPolyline
 import org.southtyrol.transit.map.MarkerKind
@@ -299,7 +300,7 @@ fun LineScreen(navigator: Navigator, key: String) {
                     val mapState = org.southtyrol.transit.feature.common.rememberExpandableMapState()
                     val hasMap = variant != null && variant.shape.size >= 2
                     // Rebuilt only when what it shows changes, not on every recomposition of the page.
-                    val stopMarkers = remember(variant, color) { variant?.stops.orEmpty().map { MapMarker(it.id, it.point, MarkerKind.STOP, color = color) } }
+                    val stopMarkers = remember(variant, color) { variant?.stops.orEmpty().map { MapMarker(it.id, it.point, MarkerKind.STOP, label = it.name, color = color) } }
                     val shapeLines = remember(variant, color) { listOfNotNull(variant?.let { MapPolyline("line", it.shape, color) }) }
                     val mapContent = remember(stopMarkers, shapeLines, vehicles, line, color, now) {
                         MapContent(
@@ -307,6 +308,7 @@ fun LineScreen(navigator: Navigator, key: String) {
                             vehicles = vehicles.map { v -> MapMarker("v:" + v.id, v.point, MarkerKind.VEHICLE, line.name, line.mode, color, v.bearing, stale = FreshnessPolicy.vehicle(v.timestamp, now) == Freshness.STALE) },
                             lines = shapeLines,
                             clusterStops = false,
+                            stopLabels = StopLabels.ALWAYS,
                         )
                     }
                     val camera = remember(variant, state.selected) { CameraRequest.Fit(variant?.shape.orEmpty(), key = state.selected) }

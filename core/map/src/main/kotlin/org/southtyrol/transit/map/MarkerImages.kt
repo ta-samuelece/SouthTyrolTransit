@@ -82,6 +82,49 @@ internal fun MapMarker.isDiscStop(): Boolean = kind == MarkerKind.STOP && mode i
 /** From this zoom train and ropeway stations are discs with their icon; below it, dots with a heavier ring. */
 internal const val STOP_DISC_ZOOM = 15f
 
+/** From this zoom stop name chips appear on the main map (matching station discs and alert marks). */
+internal const val STOP_LABEL_ZOOM = 15f
+
+/** Content padding rectangle for a stretchable 9-patch image, in bitmap pixels. */
+internal data class ChipBounds(val left: Float, val top: Float, val right: Float, val bottom: Float)
+
+/** Geometry for the stretchable 9-patch tonal stop-name chip image, in bitmap pixels. */
+internal data class ChipMetrics(
+    val widthPx: Int,
+    val heightPx: Int,
+    val stretchX: List<Pair<Float, Float>>,
+    val stretchY: List<Pair<Float, Float>>,
+    val content: ChipBounds,
+)
+
+internal fun stopChipMetrics(density: Float): ChipMetrics {
+    val w = 28f * density
+    val h = 24f * density
+    return ChipMetrics(
+        widthPx = ceil(w).toInt(),
+        heightPx = ceil(h).toInt(),
+        stretchX = listOf(10f * density to 18f * density),
+        stretchY = listOf(10f * density to 14f * density),
+        content = ChipBounds(7f * density, 3.5f * density, w - 7f * density, h - 3.5f * density),
+    )
+}
+
+/** Label text colour inside a tonal stop-name chip, matching on-surface / on-secondary-container. */
+internal fun stopLabelTextColor(dark: Boolean, selected: Boolean): Int = when {
+    selected && dark -> 0xFFCCE8E3.toInt()
+    selected -> 0xFF051F1D.toInt()
+    dark -> 0xFFDEE4E1.toInt()
+    else -> 0xFF171D1B.toInt()
+}
+
+/** Rendered 9-patch bitmap and stretch/content metadata for a MapLibre stretchable symbol image. */
+internal data class ChipImage(
+    val bitmap: Bitmap,
+    val stretchX: List<Pair<Float, Float>>,
+    val stretchY: List<Pair<Float, Float>>,
+    val content: ChipBounds,
+)
+
 /** Saved stops: amber, the same as the dot layers' fill. */
 internal const val SAVED_STOP_COLOR = 0xF2B705L
 
@@ -220,6 +263,35 @@ internal class MarkerImages(private val density: Float, private val dark: Boolea
         // 70 degrees wide, about as precise as a phone compass is.
         canvas.drawArc(RectF(c - reach, c - reach, c + reach, c + reach), -90f - 35f, 70f, true, Paint(Paint.ANTI_ALIAS_FLAG).apply { shader = gradient })
         return bitmap
+    }
+
+    /** Stretchable tonal chip drawn behind stop name labels (normal: surface-container-low; selected: secondary-container). */
+    fun stopChip(selected: Boolean): ChipImage {
+        val m = stopChipMetrics(density)
+        val bitmap = Bitmap.createBitmap(m.widthPx, m.heightPx, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        val fill = when {
+            selected && dark -> 0xF2334B48.toInt()
+            selected -> 0xF5CCE8E3.toInt()
+            dark -> 0xEB171D1B.toInt()
+            else -> 0xF0EFF5F2.toInt()
+        }
+        val border = when {
+            selected && dark -> 0xFF82D5CA.toInt()
+            selected -> 0xFF006A62.toInt()
+            dark -> 0xE63F4947.toInt()
+            else -> 0xE6BEC9C6.toInt()
+        }
+        val strokePx = (if (selected) 1.5f else 1f) * density
+        val radius = 8f * density
+        val rect = RectF(strokePx / 2f, strokePx / 2f, m.widthPx - strokePx / 2f, m.heightPx - strokePx / 2f)
+        canvas.drawRoundRect(rect, radius, radius, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = fill })
+        canvas.drawRoundRect(rect, radius, radius, Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = border
+            style = Paint.Style.STROKE
+            strokeWidth = strokePx
+        })
+        return ChipImage(bitmap, m.stretchX, m.stretchY, m.content)
     }
 
     fun mobility(m: MapMarker, withCount: Boolean): Bitmap {

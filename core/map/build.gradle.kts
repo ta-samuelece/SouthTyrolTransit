@@ -19,4 +19,5 @@ dependencies {
     implementation(project(":core:designsystem"))
     implementation(libs.maplibre)
     implementation(libs.lifecycle.compose)
+    testImplementation(libs.junit)
 }

@@ -228,6 +228,7 @@
 
     <!-- Map -->
     <string name="map_layer_stops">Stops</string>
+    <string name="map_layer_stop_labels">Stop labels</string>
     <string name="map_layer_vehicles">Live vehicles</string>
     <string name="map_layer_parking">Parking</string>
     <string name="map_layer_bikes">Bike sharing</string>
@@ -481,6 +482,7 @@
     <string name="locate_hidden">Hidden</string>
     <string name="settings_layers_button">Layers button</string>
     <string name="settings_layers_button_hint">Map type and layers, above the \"My position\" button</string>
+    <string name="settings_stop_labels_hint">Show stop names on the map when zoomed in; always shown on trip maps</string>
     <string name="saved_add_line">Add line</string>
     <string name="saved_lines_need_timetable">Line search uses the offline timetable. Download it in Settings first.</string>
     <plurals name="trip_notices">

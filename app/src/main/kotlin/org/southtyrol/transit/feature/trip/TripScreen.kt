@@ -106,6 +106,7 @@ import org.southtyrol.transit.design.rememberNow
 import org.southtyrol.transit.feature.common.PollWhileVisible
 import org.southtyrol.transit.map.CameraRequest
 import org.southtyrol.transit.map.MapContent
+import org.southtyrol.transit.map.StopLabels
 import org.southtyrol.transit.map.MapMarker
 import org.southtyrol.transit.map.MapPolyline
 import org.southtyrol.transit.map.MarkerKind
@@ -328,7 +329,7 @@ private fun TripContent(
         val passedUpTo = if (nextIndex < 0) detail.stops.size else nextIndex
         val progress = org.southtyrol.transit.model.RouteProgress.of(routeLine, detail.stops, position, now)
         MapContent(
-            stops = detail.stops.mapIndexed { i, it -> MapMarker(it.stop.id, it.stop.point, MarkerKind.STOP, color = color, stale = i < passedUpTo) },
+            stops = detail.stops.mapIndexed { i, it -> MapMarker(it.stop.id, it.stop.point, MarkerKind.STOP, label = it.stop.name, color = color, stale = i < passedUpTo) },
             vehicles = listOfNotNull(
                 position?.let { p ->
                     // The feed sends no heading: follow the route toward the next call (see VehicleHeadings).
@@ -350,6 +351,7 @@ private fun TripContent(
                 )
             } ?: listOf(MapPolyline("trip", routeLine, color)),
             clusterStops = false,
+            stopLabels = StopLabels.ALWAYS,
         )
     }
     val camera = remember(detail.trip.id) { CameraRequest.Fit(routeLine) }

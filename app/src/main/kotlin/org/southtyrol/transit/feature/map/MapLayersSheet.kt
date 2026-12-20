@@ -71,6 +71,7 @@ internal fun MapLayersSheet(
     hidden: Set<MobilityKind>,
     onMapBase: (MapBase) -> Unit,
     onStops: (Boolean) -> Unit,
+    onStopLabels: (Boolean) -> Unit,
     onVehicles: (Boolean) -> Unit,
     onLayer: (MobilityKind, Boolean) -> Unit,
     onDismiss: () -> Unit,
@@ -89,8 +90,9 @@ internal fun MapLayersSheet(
             // The overlays grouped by how the user travels, so the bike layers sit together.
             SheetHeader(stringResource(R.string.map_layers_transit))
             FlexBox(config = { wrap(FlexWrap.Wrap); columnGap(8.dp) }) {
-                ToggleChip(stringResource(R.string.map_layer_stops), prefs.showStops, onStops)
-                ToggleChip(stringResource(R.string.map_layer_vehicles), prefs.showVehicles, onVehicles)
+                ToggleChip(stringResource(R.string.map_layer_stops), prefs.showStops, onChange = onStops)
+                ToggleChip(stringResource(R.string.map_layer_stop_labels), prefs.showStopLabels, enabled = prefs.showStops, onChange = onStopLabels)
+                ToggleChip(stringResource(R.string.map_layer_vehicles), prefs.showVehicles, onChange = onVehicles)
             }
             SheetHeader(stringResource(R.string.map_layers_car))
             FlexBox(config = { wrap(FlexWrap.Wrap); columnGap(8.dp) }) {

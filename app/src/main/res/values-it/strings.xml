@@ -225,6 +225,7 @@
     </plurals>
 
     <string name="map_layer_stops">Fermate</string>
+    <string name="map_layer_stop_labels">Nomi fermate</string>
     <string name="map_layer_vehicles">Veicoli live</string>
     <string name="map_layer_parking">Parcheggi</string>
     <string name="map_layer_bikes">Bike sharing</string>
@@ -477,6 +478,7 @@
     <string name="locate_hidden">Nascosto</string>
     <string name="settings_layers_button">Pulsante livelli</string>
     <string name="settings_layers_button_hint">Tipo di mappa e livelli, sopra il pulsante \"La mia posizione\"</string>
+    <string name="settings_stop_labels_hint">Mostra i nomi delle fermate sulla mappa quando ingrandita; sempre visibili sulle mappe delle corse</string>
     <string name="saved_add_line">Aggiungi linea</string>
     <string name="saved_lines_need_timetable">La ricerca delle linee usa l\'orario offline. Scaricalo prima nelle Impostazioni.</string>
     <plurals name="trip_notices">

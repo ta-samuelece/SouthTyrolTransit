@@ -66,6 +66,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
@@ -151,6 +152,7 @@ class SettingsViewModel @Inject constructor(
     fun alerts(value: Boolean) = viewModelScope.launch { settings.setAlertNotifications(value); work.setAlertChecks(value) }
     fun startTab(value: StartTab) = viewModelScope.launch { settings.setStartTab(value) }
     fun showStops(value: Boolean) = viewModelScope.launch { settings.setShowStops(value) }
+    fun showStopLabels(value: Boolean) = viewModelScope.launch { settings.setShowStopLabels(value) }
     fun showVehicles(value: Boolean) = viewModelScope.launch { settings.setShowVehicles(value) }
     fun layer(kind: MobilityKind, on: Boolean) = viewModelScope.launch {
         val current = prefs.value.mobilityLayers
@@ -212,7 +214,7 @@ fun SettingsScreen(navigator: Navigator, viewModel: SettingsViewModel = hiltView
         }
     }
     var language by remember { mutableStateOf(AppLanguage.selected()) }
-    val updates = org.southtyrol.transit.update.updateSettingsRows { label, hint, checked, onChange -> SwitchRow(label, hint, checked, onChange) }
+    val updates = org.southtyrol.transit.update.updateSettingsRows { label, hint, checked, onChange -> SwitchRow(label, hint, checked, onChange = onChange) }
     var whatsNewOpen by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     if (whatsNewOpen) org.southtyrol.transit.whatsnew.WhatsNewReadSheet(onDismiss = { whatsNewOpen = false })
     val requestNotifications = org.southtyrol.transit.feature.common.rememberNotificationPermission(
@@ -333,6 +335,14 @@ fun SettingsScreen(navigator: Navigator, viewModel: SettingsViewModel = hiltView
                         ToggleChip(stringResource(R.string.map_layer_bike_boxes), MobilityKind.BIKE_PARKING in prefs.mobilityLayers) { viewModel.layer(MobilityKind.BIKE_PARKING, it) }
                         ToggleChip(stringResource(R.string.map_layer_ebike_sharing), MobilityKind.EBIKE_SHARING in prefs.mobilityLayers) { viewModel.layer(MobilityKind.EBIKE_SHARING, it) }
                     }
+                }
+                item {
+                    SwitchRow(
+                        stringResource(R.string.map_layer_stop_labels),
+                        stringResource(R.string.settings_stop_labels_hint),
+                        prefs.showStopLabels,
+                        enabled = prefs.showStops,
+                    ) { viewModel.showStopLabels(it) }
                 }
                 item { ChoiceRow(stringResource(R.string.settings_search_bar), stringResource(searchBarLabel(prefs.searchBar))) { choice = CHOICE_SEARCH_BAR } }
                 item { ChoiceRow(stringResource(R.string.settings_locate_button), stringResource(locateLabel(prefs.locateButton))) { choice = CHOICE_LOCATE } }
@@ -542,10 +552,11 @@ private fun AppIconRow(current: org.southtyrol.transit.ui.AppIcon, onClick: () -
 
 /** Multiple selection: each chip toggles on its own. Also the map's layers sheet. */
 @Composable
-internal fun ToggleChip(label: String, selected: Boolean, onChange: (Boolean) -> Unit) {
+internal fun ToggleChip(label: String, selected: Boolean, enabled: Boolean = true, onChange: (Boolean) -> Unit) {
     FilterChip(
         selected = selected,
         onClick = { onChange(!selected) },
+        enabled = enabled,
         label = { Text(label) },
         leadingIcon = if (selected) ({ Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(FilterChipDefaults.IconSize)) }) else null,
         modifier = Modifier.semantics { role = Role.Checkbox },
@@ -566,17 +577,17 @@ private fun nameLanguageLabel(option: NameLanguage) = when (option) {
 }
 
 @Composable
-private fun SwitchRow(label: String, hint: String?, checked: Boolean, onChange: (Boolean) -> Unit) {
+private fun SwitchRow(label: String, hint: String?, checked: Boolean, enabled: Boolean = true, onChange: (Boolean) -> Unit) {
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 56.dp).toggleable(value = checked, onValueChange = onChange, role = Role.Switch).padding(vertical = 8.dp),
+        Modifier.fillMaxWidth().heightIn(min = 56.dp).toggleable(value = checked, enabled = enabled, onValueChange = onChange, role = Role.Switch).padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(Modifier.weight(1f)) {
+        Column(Modifier.weight(1f).alpha(if (enabled) 1f else 0.38f)) {
             Text(label, style = MaterialTheme.typography.bodyLarge)
             if (hint != null) Text(hint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Spacer(Modifier.width(12.dp))
-        Switch(checked = checked, onCheckedChange = null)
+        Switch(checked = checked, onCheckedChange = null, enabled = enabled)
     }
 }
 

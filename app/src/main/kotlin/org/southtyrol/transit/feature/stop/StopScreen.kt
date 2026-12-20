@@ -85,6 +85,7 @@ import org.southtyrol.transit.feature.common.PageButton
 import org.southtyrol.transit.feature.common.PollWhileVisible
 import org.southtyrol.transit.map.CameraRequest
 import org.southtyrol.transit.map.MapContent
+import org.southtyrol.transit.map.StopLabels
 import org.southtyrol.transit.map.MapMarker
 import org.southtyrol.transit.map.MarkerKind
 import org.southtyrol.transit.map.TransitMap
@@ -129,10 +130,16 @@ fun StopContent(viewModel: StopViewModel, navigator: Navigator, modifier: Modifi
     val direction = state.direction
     val points = remember(platforms) { platforms.map { it.point }.filter { it.isValid } }
     // The chosen direction's platforms are highlighted on the map.
-    val mapContent = remember(platforms, direction) {
+    val platformLabels = platforms.map { p ->
+        if (p.platform.isNotBlank() && platforms.size > 1) stringResource(org.southtyrol.transit.design.R.string.ds_platform, p.platform) else state.name
+    }
+    val mapContent = remember(platforms, direction, platformLabels) {
         MapContent(
-            stops = platforms.map { MapMarker(it.id, it.point, MarkerKind.STOP, it.platform, selected = direction?.platformIds?.contains(it.id) ?: true) },
+            stops = platforms.mapIndexed { i, it ->
+                MapMarker(it.id, it.point, MarkerKind.STOP, label = platformLabels[i], selected = direction?.platformIds?.contains(it.id) ?: true)
+            },
             clusterStops = false,
+            stopLabels = StopLabels.ALWAYS,
         )
     }
     val camera = remember(points) { CameraRequest.Fit(points + points.take(1)) }

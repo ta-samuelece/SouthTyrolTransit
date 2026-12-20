@@ -178,6 +178,15 @@ body { margin: 0; padding: var(--space-16); background: var(--surface); color: v
 .stt-map-stop-alert--saved { --o: 11.5px; }
 .stt-map-stop-alert--station { --o: 13px; }
 .stt-map-stop-alert--saved-station { --o: 14px; }
+/* Tonal map chip beside a stop dot or station disc */
+.stt-map-stop-label { position: absolute; left: 11px; top: -11px; max-width: 116px; box-sizing: border-box;
+  padding: 2px 7px; border-radius: var(--radius-badge); border: 1px solid var(--outline-variant);
+  background: color-mix(in srgb, var(--surface-container-low) 94%, transparent); color: var(--on-surface);
+  font: 500 11px/15px var(--font-sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; z-index: 2; }
+.stt-map-stop-label--station { left: 17px; }
+.stt-map-stop-label--selected { background: color-mix(in srgb, var(--secondary-container) 96%, transparent);
+  border: 1.5px solid var(--primary); color: var(--on-secondary-container); font-weight: 600; }
+.stt-map-stop-label--passed { opacity: var(--opacity-passed); }
 .stt-map-tile { position: absolute; left: -14px; top: -14px; width: var(--size-map-tile); height: var(--size-map-tile); box-sizing: border-box;
   border-radius: var(--radius-badge); border: 2px solid var(--on-mobility); display: flex; align-items: center; justify-content: center;
   color: var(--on-mobility); background: var(--tile); z-index: 2; }

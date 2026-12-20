@@ -19,3 +19,10 @@ user. Background for each lives in the linked note.
 Open bugs that the user moved to GitHub issues are tracked there (labels `bug` and `documentation`) and
 no longer listed here - read the issue before working on one, and reference it in the fixing commit
 (CLAUDE.md rule 3).
+
+1. **Permission rationale dialogs are not frosted.** The location and notification rationale dialogs
+   (`rememberLocationPermission` and the notification launcher in `feature/common/Common.kt`, both plain
+   `AlertDialog`s) pass neither `flyoutDialogProperties()` nor `FlyoutSurfaces`, so with system blur on
+   they are the only opaque dialogs left, under a full-strength scrim. Fix: give both the flyout dialog
+   properties, as `TimetablePrompt.kt` does, and wrap their content in `FlyoutSurfaces`. See
+   [map and design system](map-and-design-system.md).

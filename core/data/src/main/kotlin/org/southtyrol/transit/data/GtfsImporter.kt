@@ -1,7 +1,5 @@
 package org.southtyrol.transit.data
 
-import android.system.Os
-import android.system.OsConstants
 import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.sqlite.db.SupportSQLiteStatement
 import kotlinx.coroutines.currentCoroutineContext
@@ -15,8 +13,6 @@ import org.southtyrol.transit.model.TextNormalizer
 import org.southtyrol.transit.model.TransitZone
 import org.southtyrol.transit.model.TransportMode
 import java.io.File
-import java.io.FileDescriptor
-import java.io.FileInputStream
 import java.security.MessageDigest
 import java.util.zip.ZipFile
 
@@ -31,27 +27,11 @@ object GtfsFiles {
 
     fun sha256(file: File): String {
         val digest = MessageDigest.getInstance("SHA-256")
-        FileInputStream(file).use { input ->
-            fadvise(input.fd, OsConstants.POSIX_FADV_SEQUENTIAL)
+        file.inputStream().use { input ->
             val buffer = ByteArray(1 shl 16)
             while (true) { val n = input.read(buffer); if (n < 0) break; digest.update(buffer, 0, n) }
-            fadvise(input.fd, OsConstants.POSIX_FADV_DONTNEED)
         }
         return digest.digest().joinToString("") { "%02x".format(it) }
-    }
-
-    /**
-     * Asks the kernel to drop [file]'s pages from the page cache. The timetable zip is read once per pass
-     * (hash, then each entry), and Android 18 counts cached file pages against the soft memory limit of the
-     * dataSync foreground service the sync runs under. Best effort: a hint, never an error.
-     */
-    fun dropFromPageCache(file: File) {
-        runCatching { FileInputStream(file).use { fadvise(it.fd, OsConstants.POSIX_FADV_DONTNEED) } }
-    }
-
-    // Outside Android (plain JVM unit tests) Os is a stub that throws, hence Throwable is swallowed.
-    private fun fadvise(fd: FileDescriptor, advice: Int) {
-        runCatching { Os.posix_fadvise(fd, 0, 0, advice) }
     }
 
     /** `it:22021:468:1:2805` and `Parentit:22021:468` both belong to station `it:22021:468`. */
@@ -130,7 +110,6 @@ class GtfsImporter(private val shapeToleranceMeters: Double = 4.0) {
                         db.endTransaction()
                     }
                 }
-                GtfsFiles.dropFromPageCache(zipFile)
                 return count
             }
 

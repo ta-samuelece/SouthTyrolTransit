@@ -170,6 +170,9 @@ class Navigator(private val nav: NavHostController, start: TopLevel) {
 private fun AnimatedContentTransitionScope<NavBackStackEntry>.isTabSwitch() =
     TopLevel.of(initialState.destination) != null && TopLevel.of(targetState.destination) != null
 
+/** An alert opened from a notification: its primary [id], any merged [ids], and an optional JSON [snapshot]. */
+data class OpenedAlert(val id: String, val ids: Set<String> = setOf(id), val snapshot: String? = null)
+
 @Composable
 fun TransitApp(
     startTab: StartTab = StartTab.PLAN,
@@ -178,6 +181,8 @@ fun TransitApp(
     onStopOpened: () -> Unit = {},
     openFollow: Boolean = false,
     onFollowOpened: () -> Unit = {},
+    openAlert: OpenedAlert? = null,
+    onAlertOpened: () -> Unit = {},
     checkTimetable: Boolean = true,
 ) {
     val nav = rememberNavController()
@@ -207,6 +212,11 @@ fun TransitApp(
             navigator.follow()
         }
         onFollowOpened()
+    }
+    // Opened from an alert notification: switch to the Alerts tab, where the alert opens in a sheet.
+    LaunchedEffect(openAlert) {
+        if (openAlert == null) return@LaunchedEffect
+        navigator.select(TopLevel.ALERTS)
     }
     val reduced = LocalReducedMotion.current
     val suite = rememberNavigationSuiteScaffoldState()
@@ -321,7 +331,7 @@ fun TransitApp(
                     ) {
                         screen<PlanRoute> { PlannerScreen(navigator) }
                         screen<MapRoute> { MapScreen(navigator) }
-                        screen<AlertsRoute> { AlertsScreen(navigator) }
+                        screen<AlertsRoute> { AlertsScreen(navigator, openAlert = openAlert, onAlertOpened = onAlertOpened) }
                         screen<SettingsRoute> { SettingsScreen(navigator) }
                         screen<SavedRoute> { SavedScreen(navigator) }
                         screen<ResultsRoute> { ResultsScreen(navigator) }

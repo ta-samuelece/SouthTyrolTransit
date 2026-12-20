@@ -26,9 +26,13 @@ import androidx.compose.material.icons.rounded.PedalBike
 import androidx.compose.material.icons.rounded.ReportProblem
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.minimumInteractiveComponentSize
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -49,6 +53,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
@@ -559,6 +564,54 @@ fun AlertCard(
                     }
                     alert.urls.localized(language).takeIf { it.startsWith("https://") }?.let { url ->
                         androidx.compose.material3.TextButton(onClick = { uri.openUri(url) }) { Text(stringResource(R.string.alerts_more_info)) }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * One or more service alerts opened in full in a bottom sheet. Used by the Alerts tab (when an alert
+ * notification is tapped) and by the journey planner's leg notice sheet.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AlertSheet(
+    alerts: List<ServiceAlert>,
+    language: String,
+    now: Instant,
+    onDismiss: () -> Unit,
+    heading: String? = null,
+    onLine: ((String) -> Unit)? = null,
+    lineNames: (ServiceAlert) -> Collection<String> = { it.lineNames },
+    stopNames: (ServiceAlert) -> List<String> = { emptyList() },
+    lineRoutes: (ServiceAlert) -> Map<String, org.southtyrol.transit.model.Route> = { emptyMap() },
+    empty: (@Composable () -> Unit)? = null,
+) {
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        Column(
+            Modifier.verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            if (alerts.isEmpty()) {
+                empty?.invoke()
+            } else {
+                if (!heading.isNullOrBlank()) Text(
+                    heading, style = MaterialTheme.typography.headlineSmall,
+                    modifier = Modifier.semantics { heading() },
+                )
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    alerts.forEachIndexed { index, alert ->
+                        AlertCard(
+                            alert, language, now,
+                            onLine = onLine,
+                            lineNames = lineNames(alert),
+                            stopNames = stopNames(alert),
+                            lineRoutes = lineRoutes(alert),
+                            shape = groupShape(index, alerts.size),
+                            initiallyExpanded = true,
+                        )
                     }
                 }
             }

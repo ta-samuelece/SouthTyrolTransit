@@ -1,5 +1,7 @@
 package org.southtyrol.transit.map
 
+import android.content.ComponentCallbacks2
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.os.Bundle
 import androidx.compose.runtime.Composable
@@ -184,15 +186,32 @@ internal fun MapLibreTransitMap(
                 Lifecycle.Event.ON_START -> mapView.onStart()
                 Lifecycle.Event.ON_RESUME -> mapView.onResume()
                 Lifecycle.Event.ON_PAUSE -> mapView.onPause()
-                Lifecycle.Event.ON_STOP -> mapView.onStop()
+                // Android 18 holds a process with no visible UI but a running location or dataSync foreground
+                // service (journey following, timetable sync) to a soft memory limit, and suppresses
+                // TRIM_MEMORY_UI_HIDDEN while that service runs, so the map's tile cache is released here.
+                Lifecycle.Event.ON_STOP -> { mapView.onStop(); mapView.onLowMemory() }
                 else -> Unit
             }
         }
+        // No `level >= TRIM_MEMORY_UI_HIDDEN` guard: that would skip TRIM_MEMORY_RUNNING_LOW, whose constant is
+        // lower. Test with `adb shell am send-trim-memory org.southtyrol.transit RUNNING_LOW`.
+        @Suppress("DEPRECATION")
+        val memoryCallbacks = object : ComponentCallbacks2 {
+            override fun onTrimMemory(level: Int) {
+                if (level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) mapView.onLowMemory()
+            }
+            override fun onConfigurationChanged(newConfig: Configuration) = Unit
+            @Deprecated("Deprecated in Java")
+            override fun onLowMemory() = mapView.onLowMemory()
+        }
+        val appContext = context.applicationContext
+        appContext.registerComponentCallbacks(memoryCallbacks)
         lifecycle.addObserver(observer)
         if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) mapView.onStart()
         if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) mapView.onResume()
         onDispose {
             lifecycle.removeObserver(observer)
+            appContext.unregisterComponentCallbacks(memoryCallbacks)
             mapView.onPause(); mapView.onStop(); mapView.onDestroy()
             holder.map = null; holder.style = null
         }

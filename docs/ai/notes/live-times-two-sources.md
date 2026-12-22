@@ -4,8 +4,8 @@ title: Stop boards take live times from two sources - GTFS-RT first, then the EF
 description: Where GTFS-RT has no prediction (often), boards, the map stop sheet and the widget overlay EFA delays matched by line and scheduled minute; trips do the same per stop, looking up the planner reference themselves when opened without one, which is the only way trains get live times; GTFS-RT delays only propagate through updates with a stop_sequence.
 tags: [realtime, gtfs-rt, efa, departures, freshness, trains]
 generated:
-  by: claude-code/claude-opus-5-5
-  at: "2026-11-21T13:00:00Z"
+  by: claude-code/claude-opus-5-6
+  at: "2026-12-22T19:00:00Z"
 verified:
   by: claude-code/claude-opus-5-5
   at: "2026-10-09T12:00:00Z"
@@ -53,6 +53,23 @@ the overlay match above; one opened without it (from a line page, a map vehicle)
 arrivals board of the last station once only that is left, up to an hour after it), matched with the same
 `LiveOverlay` rules. `TripViewModel` tries this on its poll only while GTFS-RT has no update for the run,
 at most every 2 minutes, and keeps the first reference found.
+
+# Platform names come from the planner too
+
+The timetable has no platform name (`platform_code`) at Bolzano station, and possibly elsewhere: seen on
+2026-12-22 in a device screenshot, where every map marker fell back to the stop's name. EFA does name them, so
+`DepartureRepository.liveOverlay` also learns names from each planner board and keeps them in memory
+(`platformNames`), and `merge` fills blank platforms with `PlatformNames.fill`. The stop screen's map labels
+and platform list use the same names through `StopViewModel.platforms`.
+
+- **By stop id first**, compared without case. EFA's `pointGid` is the timetable's `stop_id` for most
+  platforms (`it:22021:468:2:3086` is in the EFA board and in the GTFS-RT feed), but platform D has
+  `IT:22021:468:1:16` for point 46816, so `<gid>:<area>:<platform>` is learned as well.
+- **Else by the same run** (line, minute, similar destination). Railway tracks come with an empty
+  `pointGid`, so trains rely on this. When runs that match equally well name different platforms, the
+  platform stays blank: a wrong one is worse than none.
+- A name the timetable does have is never replaced, so a track change on the day is not shown there.
+- A platform is learned only once a planner board lists a departure from it (80 entries are asked for).
 
 # Trains
 

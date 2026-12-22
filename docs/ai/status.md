@@ -4,8 +4,8 @@ title: In-flight work
 description: What is in flight on the working branch right now and recorded nowhere else. Empty is the normal state.
 tags: [handover, status]
 generated:
-  by: claude-code/claude-opus-5-5
-  at: "2026-11-03T12:00:00Z"
+  by: claude-code/claude-opus-5-6
+  at: "2026-12-22T19:00:00Z"
 status: stable
 ---
 
@@ -42,3 +42,9 @@ fixed that day. On the API 36 emulator the tap cycle, compass icon, zoom and til
 on a phone: the map turning with the phone at once, drag lets go, pinch keeps following, a two-finger turn
 leaves heading mode, the map lies flat once free, and the lip's 110 dp strip with main's scroll header.
 Clear this section once that is done.
+
+# Platform names from the planner: not built, not tried on a device
+
+Branch `fix/missing-platforms`, written on 2026-12-22 in a cloud session without the Android SDK: only the
+`core/model` tests and the planner parsing ran. Still to do: CI, then Bolzano station and the bus station on a
+phone. Clear this section once that is done.

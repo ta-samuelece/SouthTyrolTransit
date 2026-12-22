@@ -31,6 +31,7 @@ import org.southtyrol.transit.model.DataError
 import org.southtyrol.transit.model.DataException
 import org.southtyrol.transit.model.Departure
 import org.southtyrol.transit.model.Line
+import org.southtyrol.transit.model.PlatformNames
 import org.southtyrol.transit.model.Point
 import org.southtyrol.transit.model.ServiceAlert
 import org.southtyrol.transit.model.Stop
@@ -119,6 +120,10 @@ class StopViewModel @AssistedInject constructor(
     val board: StateFlow<Board?> = combine(_state, realtime.snapshot, alertState) { s, snapshot, a ->
         if (s.loadedAt == null) null else departures.merge(s.scheduled, s.source, snapshot, a.alerts, s.arrivals, keepFrom = s.start, live = s.liveTimes)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
+    /** The stop's platforms, named by the departure monitor where the timetable leaves the name out. */
+    val platforms: StateFlow<List<Stop>> = combine(_state, departures.platformNames) { s, names -> PlatformNames.fillStops(s.platforms, names) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     init {
         // Loads the stop in the names language, and again (with the board) when the Stop names setting changes.

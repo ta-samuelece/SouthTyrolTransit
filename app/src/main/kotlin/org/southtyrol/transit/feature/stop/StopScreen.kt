@@ -126,7 +126,7 @@ fun StopContent(viewModel: StopViewModel, navigator: Navigator, modifier: Modifi
 
     // Built once per platforms and direction: the board's clock and polls must not hand the map a new
     // content instance, which it compares marker by marker.
-    val platforms = state.platforms
+    val platforms by viewModel.platforms.collectAsStateWithLifecycle()
     val direction = state.direction
     val points = remember(platforms) { platforms.map { it.point }.filter { it.isValid } }
     // The chosen direction's platforms are highlighted on the map.
@@ -284,11 +284,11 @@ fun StopContent(viewModel: StopViewModel, navigator: Navigator, modifier: Modifi
                 )
             }
             // The map of the platforms is the lip; their names stay at the end of the page.
-            if (state.platforms.any { it.platform.isNotBlank() }) {
+            if (platforms.any { it.platform.isNotBlank() }) {
                 item { SectionHeader(stringResource(R.string.stop_location)) }
                 item {
                     Text(
-                        stringResource(R.string.stop_platforms, state.platforms.mapNotNull { it.platform.ifBlank { null } }.distinct().sorted().joinToString(", ")),
+                        stringResource(R.string.stop_platforms, platforms.mapNotNull { it.platform.ifBlank { null } }.distinct().sorted().joinToString(", ")),
                         style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(16.dp),
                     )
                 }

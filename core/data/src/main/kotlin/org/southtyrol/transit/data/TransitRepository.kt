@@ -51,6 +51,7 @@ import org.southtyrol.transit.model.Line
 import org.southtyrol.transit.model.LineVariant
 import org.southtyrol.transit.model.Place
 import org.southtyrol.transit.model.PlaceType
+import org.southtyrol.transit.model.PlatformNames
 import org.southtyrol.transit.model.Point
 import org.southtyrol.transit.model.RealtimeFeed
 import org.southtyrol.transit.model.LiveOverlay
@@ -285,6 +286,11 @@ class DepartureRepository(
     private val realtime: RealtimeRepository,
     private val clock: () -> Instant = Instant::now,
 ) {
+    private val _platformNames = MutableStateFlow<Map<String, String>>(emptyMap())
+
+    /** Platform names learned from the departure monitor by [liveOverlay]; kept, so a failed poll does not blank them. */
+    val platformNames: StateFlow<Map<String, String>> = _platformNames.asStateFlow()
+
     /** Scheduled departures for a station from GTFS, or the EFA board when no schedule is cached. */
     suspend fun load(stationKey: String, arrivals: Boolean, from: Instant, language: String, window: Duration = Duration.ofHours(4)): Pair<List<Departure>, BoardSource> {
         return if (schedule.isAvailable()) {
@@ -301,6 +307,7 @@ class DepartureRepository(
      */
     suspend fun liveOverlay(stationKey: String, from: Instant, arrivals: Boolean, language: String): LiveTimes {
         val list = try { network.departures(stationKey, from, arrivals, language, 80) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { emptyList() }
+        _platformNames.update { it + PlatformNames.of(list) }
         return LiveTimes(list, clock())
     }
 
@@ -312,7 +319,7 @@ class DepartureRepository(
     suspend fun arrivalsDiffer(stationKey: String): Boolean = !schedule.isAvailable() || runCatching { schedule.arrivalsDiffer(listOf(stationKey)) }.getOrDefault(true)
 
     /**
-     * Applies realtime and alert flags; drops departures that have clearly left, or, when the board
+     * Applies realtime, missing platform names and alert flags; drops departures that have clearly left, or, when the board
      * starts at a chosen time ([keepFrom]), those before that time.
      */
     fun merge(
@@ -323,7 +330,8 @@ class DepartureRepository(
         val overlayFresh = live != null && Duration.between(live.fetchedAt, now) < Duration.ofMinutes(3)
         val gtfsRt = list.map { d -> if (source == BoardSource.SCHEDULE && feed == Freshness.LIVE) RealtimeMerge.departure(d, snapshot.update(d.tripId, d.serviceDate), now, arrivals) else d }
         val withLive = if (source == BoardSource.SCHEDULE && overlayFresh) LiveOverlay.apply(gtfsRt, live!!.departures, live.fetchedAt) else gtfsRt
-        val merged = withLive.map { withRt ->
+        val named = if (source == BoardSource.SCHEDULE) PlatformNames.fill(withLive, platformNames.value, if (overlayFresh) live!!.departures else emptyList()) else withLive
+        val merged = named.map { withRt ->
             val active = alerts.filter { it.active(now) }
             withRt.copy(hasAlert = active.any { AlertMatcher.affectsDeparture(it, withRt) })
         }.filter { d ->

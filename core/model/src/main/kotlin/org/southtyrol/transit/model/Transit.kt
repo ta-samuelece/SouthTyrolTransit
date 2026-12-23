@@ -220,6 +220,8 @@ data class Departure(
     val bikes: Bikes = Bikes.UNKNOWN,
     /** Distance from this stop to the end of the run in metres; null when the timetable gives no distances. */
     val remainingMeters: Double? = null,
+    /** On a planner departure, the platform-level ids its stop may have in the timetable (see [PlatformNames]). */
+    val platformIds: List<String> = emptyList(),
 ) {
     val best: Instant get() = predicted ?: scheduled
     val delaySeconds: Long? get() = predicted?.let { Duration.between(scheduled, it).seconds }

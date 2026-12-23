@@ -13,6 +13,7 @@ import org.southtyrol.transit.model.Freshness
 import org.southtyrol.transit.model.MobilityKind
 import org.southtyrol.transit.model.Place
 import org.southtyrol.transit.model.PlaceType
+import org.southtyrol.transit.model.PlatformNames
 import org.southtyrol.transit.model.ServiceState
 import org.southtyrol.transit.model.TransitZone
 import org.southtyrol.transit.model.TransportMode
@@ -178,6 +179,18 @@ class EfaXmlTest {
         assertEquals("3", train.platform)
         assertFalse(train.tripLinked)
         assertEquals("131", departures[1].line)
+    }
+
+    @Test fun departureMonitorNamesPlatformsByTimetableStopId() {
+        val names = PlatformNames.of(EfaXml.departures(fixture("efa_dm.xml"), Instant.parse("2026-10-04T18:00:00Z")))
+        assertEquals("B", names["it:22021:468:1:5352"])
+        assertEquals("C", names["it:22021:468:1:2805"])
+        assertEquals("G", names["it:22021:468:2:3086"])
+        // Platform D's own id is written "IT:22021:468:1:16"; its point number is 46816.
+        assertEquals("D", names["it:22021:468:1:16"])
+        assertEquals("D", names["it:22021:468:1:46816"])
+        // Railway tracks come without a stop id.
+        assertEquals("3", names["it:22021:468:53:3"])
     }
 
     @Test fun mergesLanguagesByMatchQuality() {

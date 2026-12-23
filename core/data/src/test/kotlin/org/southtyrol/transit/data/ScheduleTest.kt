@@ -381,6 +381,28 @@ class ScheduleTest {
         assertTrue(stale.departures.none { it.predicted != null })
     }
 
+    @Test fun departureMonitorNamesPlatformsTheTimetableLeavesOut() = runTest {
+        store.importFile(SyntheticGtfs.zip(context.cacheDir), emptyMap())
+        val now = at("2026-10-02", "07:55")
+        // The timetable names the platform of neither t1 nor t4 here.
+        val list = schedule.scheduledDepartures(listOf("it:1:100"), now, at("2026-10-02", "12:00"), false, "it", 50).map { it.copy(platform = "") }
+        var planner = listOf(
+            Departure("efa:201", "it:1:100", 0, "", "201", TransportMode.BUS, "Merano", at("2026-10-02", "08:00"), platform = "C", platformIds = listOf("IT:1:100:1:1"), tripLinked = false),
+        )
+        val board = object : DepartureBoardDataSource { override suspend fun departures(stopGlobalId: String, at: Instant, arrivals: Boolean, language: String, limit: Int) = planner }
+        val realtime = RealtimeRepository(object : RealtimeTransitDataSource { override suspend fun fetch(feed: RealtimeFeed) = throw java.io.IOException() }, FakeUserDao(), clock = { now })
+        val repo = DepartureRepository(schedule, board, realtime) { now }
+        fun platforms(live: LiveTimes) = repo.merge(list, BoardSource.SCHEDULE, realtime.snapshot.value, emptyList(), false, now, live = live).departures.associate { it.tripId to it.platform }
+
+        // One call from a platform names it for every run there.
+        val first = platforms(repo.liveOverlay("it:1:100", now, false, "it"))
+        assertEquals("C", first["t1"])
+        assertEquals("C", first["t4a"])
+        // A later poll that brings nothing keeps the names.
+        planner = emptyList()
+        assertEquals(first, platforms(repo.liveOverlay("it:1:100", now, false, "it")))
+    }
+
     @Test fun offlinePlaceSearchUsesSchedule() = runTest {
         store.importFile(SyntheticGtfs.zip(context.cacheDir), emptyMap())
         val offlineGeocoder = object : org.southtyrol.transit.model.GeocodingLocationDataSource {

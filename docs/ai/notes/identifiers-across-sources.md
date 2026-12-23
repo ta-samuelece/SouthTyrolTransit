@@ -4,8 +4,8 @@ title: Stop and line identifiers across GTFS, EFA and saved items
 description: The station key (it:22021:468) is the only join between GTFS and EFA; saved stops and lines are keyed by derived keys, not GTFS primary keys, so changing stationKey, lineKey or TransportMode breaks saved items; the EFA liveRef string format couples the departure monitor to trip live times.
 tags: [identifiers, gtfs, efa, saved-items, data-model]
 generated:
-  by: claude-code/claude-opus-5-5
-  at: "2026-10-30T12:00:00Z"
+  by: claude-code/claude-opus-5-6
+  at: "2026-12-22T19:00:00Z"
 verified:
   by: claude-code/claude-opus-5-5
   at: "2026-10-09T15:00:00Z"
@@ -21,7 +21,8 @@ status: stable
 | EFA `stateless` / `stopID` | numeric | `66000468` |
 
 EFA also sends the station key as `gid`, which the parser stores in `Place.stopGlobalId`; DM departures use
-the station-level `gid` and ignore the platform-level `pointGid`. Offline (GTFS) places use the station key
+the station-level `gid` as `stopId`; the platform-level `pointGid` only goes into `Departure.platformIds`, to
+name platforms ([live times](./live-times-two-sources.md)). Offline (GTFS) places use the station key
 as `Place.id` *and* `stopGlobalId`, and that key is sent to EFA as `name_origin=it:22021:468`. Stop boards
 are opened with `stopGlobalId`.
 

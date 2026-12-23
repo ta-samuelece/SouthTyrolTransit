@@ -539,9 +539,18 @@ object EfaXml {
                 predicted = (rt ?: delay?.takeIf { it in 0..600 && realtime }?.let { scheduled.plusSeconds(it * 60L) }).takeIf { realtime && !cancelled }, state = if (cancelled) ServiceState.CANCELLED else ServiceState.NORMAL,
                 freshness = if (realtime) Freshness.LIVE else Freshness.SCHEDULED, platform = d.a("platformName"),
                 observedAt = if (realtime) now else null, operator = line?.child("itdOperator")?.text("name").orEmpty(), tripLinked = false,
-                liveRef = liveRef,
+                liveRef = liveRef, platformIds = platformIds(d),
             )
         }
+    }
+
+    /**
+     * `pointGid` is usually the timetable's stop id, but not always (`IT:22021:468:1:16` for point 46816), so the
+     * id built from the station, area and point number is given too.
+     */
+    private fun platformIds(d: Element): List<String> {
+        val parts = listOf(d.a("gid"), d.a("area"), d.a("platform"))
+        return listOfNotNull(d.a("pointGid").ifBlank { null }, parts.joinToString(":").takeIf { parts.none(String::isBlank) }).distinct()
     }
 
     /** Calls of one run from XML_STOPSEQCOORD_REQUEST, with live arrival and departure delays. */

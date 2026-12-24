@@ -786,18 +786,19 @@ private fun VehicleSheet(
 ) {
     val v = sel.vehicle
     val mode = v.route?.mode ?: TransportMode.BUS
+    // Placed by the bus's own position, like the trip timeline (the stop it stands at counts as next).
+    val position = sel.trip?.let { org.southtyrol.transit.model.RunPositions.locate(it.stops, it.shape, v.vehicle.point, now) }
+    val served = position?.let { it.nextIndex - 1 }
     Row(verticalAlignment = Alignment.CenterVertically) {
         LineBadge(v.route?.shortName ?: v.vehicle.label, mode, color = v.route?.color, textColor = v.route?.textColor, large = true)
         Spacer(Modifier.width(12.dp))
-        Text(sel.trip?.trip?.headsign ?: Format.mode(mode), style = MaterialTheme.typography.titleLarge)
+        Text(sel.trip?.destination(served) ?: Format.mode(mode), style = MaterialTheme.typography.titleLarge)
     }
     FreshnessIndicator(FreshnessPolicy.vehicle(v.vehicle.timestamp, now).let { if (it == Freshness.LIVE) Freshness.LIVE else Freshness.STALE }, v.vehicle.timestamp, now)
     when {
         sel.loading -> TransitLoading()
         sel.trip != null -> {
-            // Placed by the bus's own position, like the trip timeline (the stop it stands at counts as next).
-            val position = org.southtyrol.transit.model.RunPositions.locate(sel.trip.stops, sel.trip.shape, v.vehicle.point, now)
-            val next = sel.trip.stops.getOrNull(position.nextIndex - (if (position.atStop) 1 else 0))
+            val next = position?.let { sel.trip.stops.getOrNull(it.nextIndex - (if (it.atStop) 1 else 0)) }
             if (next != null) {
                 Text(stringResource(R.string.map_next_stop, next.stop.name, Format.time(next.predictedDeparture ?: next.scheduledDeparture)), style = MaterialTheme.typography.bodyLarge)
                 DelayLabel(next.predictedDeparture?.let { java.time.Duration.between(next.scheduledDeparture, it).seconds }, next.state, sel.trip.freshness)
@@ -806,7 +807,7 @@ private fun VehicleSheet(
                 val trip = sel.trip
                 val isFollowed = followed?.isRun(trip.trip.id, trip.serviceDate.toString()) == true
                 if (isFollowed || trip.canFollow(now)) androidx.compose.material3.FilledTonalButton(
-                    onClick = { onFollow(trip.rideSession()) }, enabled = !isFollowed,
+                    onClick = { onFollow(trip.rideSession(from = served)) }, enabled = !isFollowed,
                     modifier = Modifier.heightIn(min = 48.dp),
                 ) {
                     Icon(Icons.Rounded.PushPin, contentDescription = null, modifier = Modifier.size(androidx.compose.material3.ButtonDefaults.IconSize))

@@ -10,6 +10,7 @@ import org.southtyrol.transit.model.BoundingBox
 import org.southtyrol.transit.model.CalendarRule
 import org.southtyrol.transit.model.ColorContrast
 import org.southtyrol.transit.model.Departure
+import org.southtyrol.transit.model.Destinations
 import org.southtyrol.transit.model.Freshness
 import org.southtyrol.transit.model.Geo
 import org.southtyrol.transit.model.GtfsTime
@@ -93,6 +94,23 @@ class GtfsSchedule(private val store: ScheduleStore) : TransitScheduleDataSource
         return byTrip + missing.mapNotNull { (trip, text) -> byText[text]?.let { trip to it } }
     }
 
+    /** For the runs in [rows] whose headsign is a place they pass on the way: from which call on, and the last stop's name. */
+    private suspend fun passedHeadsigns(dao: ScheduleDao, rows: List<BoardRow>, language: String): Map<String, PassedHeadsign> {
+        val headsigns = rows.associate { it.tripId to it.headsign }.filterValues { it.isNotBlank() }
+        // Most runs are named after their last stop; only the others need all their calls read.
+        val last = headsigns.keys.chunked(500).flatMap { dao.lastCalls(it) }
+            .filterNot { Destinations.names(headsigns.getValue(it.tripId), it.name) }.associateBy { it.tripId }
+        if (last.isEmpty()) return emptyMap()
+        val names = translate(dao, "stops", last.values.map { it.stopId }.distinct(), language)
+        return last.keys.chunked(500).flatMap { dao.calls(it) }.groupBy { it.tripId }.mapNotNull { (trip, calls) ->
+            val from = Destinations.passedFrom(headsigns.getValue(trip), calls.map { it.name }) ?: return@mapNotNull null
+            val end = last.getValue(trip)
+            trip to PassedHeadsign(calls[from].sequence, names[end.stopId] ?: end.name)
+        }.toMap()
+    }
+
+    private class PassedHeadsign(val fromSequence: Int, val lastStop: String)
+
     private fun StopRow.toStop(name: String = this.name) = Stop(
         id = id, name = name, point = Point(lat, lon), code = code, stationKey = stationKey, platform = platform,
         wheelchair = Accessibility.fromGtfs(wheelchair),
@@ -174,7 +192,8 @@ class GtfsSchedule(private val store: ScheduleStore) : TransitScheduleDataSource
                     offset += page
                 }
                 val headsigns = headsigns(this, rows.associate { it.tripId to it.headsign }, language)
-                for (r in rows) result += r.toDeparture(day, arrivals, headsigns[r.tripId])
+                val passed = passedHeadsigns(this, rows, language)
+                for (r in rows) result += r.toDeparture(day, arrivals, passed[r.tripId]?.takeIf { r.sequence >= it.fromSequence }?.lastStop ?: headsigns[r.tripId])
             }
             day = day.plusDays(1)
         }
@@ -303,7 +322,7 @@ class GtfsSchedule(private val store: ScheduleStore) : TransitScheduleDataSource
         val headsign = headsigns(this, mapOf(tripId to trip.headsign), language)[tripId] ?: trip.headsign
         val shape = if (trip.shapeId.isBlank()) emptyList() else shape(trip.shapeId).flatMap { Polyline.decode(it.polyline) }
         TripDetail(
-            trip = Trip(trip.id, trip.routeId, trip.serviceId, headsign, trip.direction, trip.shapeId, trip.shortName, Bikes.fromGtfs(trip.bikes)),
+            trip = Trip(trip.id, trip.routeId, trip.serviceId, headsign, trip.direction, trip.shapeId, trip.shortName, Bikes.fromGtfs(trip.bikes), Destinations.passedFrom(trip.headsign, stops.map { it.name })),
             route = route.toRoute(),
             serviceDate = serviceDate,
             stops = stops.map {

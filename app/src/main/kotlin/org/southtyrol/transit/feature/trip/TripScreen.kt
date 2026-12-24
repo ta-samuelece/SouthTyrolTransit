@@ -274,7 +274,7 @@ fun TripScreen(navigator: Navigator, tripId: String, serviceDate: String, liveRe
             when (val s = state) {
                 is TripLoad.Ready -> TripContent(
                     s.detail, navigator, viewModel.tripAlerts.collectAsStateWithLifecycle().value,
-                    following = followed?.let { ride -> followedView?.let { ride to it } },
+                    following = followed?.let { ride -> followedView?.let { ride to it } }, marked = marked,
                 )
                 else -> org.southtyrol.transit.feature.common.NoMapLip(onBack = navigator::back) {
                     when (s) {
@@ -294,6 +294,7 @@ private fun TripContent(
     navigator: Navigator,
     alerts: List<org.southtyrol.transit.model.ServiceAlert>,
     following: Pair<RideSession, RideView>? = null,
+    marked: Int? = null,
 ) {
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
     // Ticks only between flings: a tick recomposes the timeline and the map.
@@ -309,6 +310,8 @@ private fun TripContent(
     // one whose (predicted) departure is still ahead.
     val nextIndex = if (position != null && !position.estimated) position.nextIndex - (if (position.atStop) 1 else 0)
     else detail.stops.indexOfFirst { (it.predictedDeparture ?: it.scheduledDeparture).isAfter(now) }
+    // Seen from the call picked on a board, or from where the vehicle is: a place it has passed is no destination.
+    val destination = detail.destination(marked ?: position?.let { it.nextIndex - 1 })
     // Distances along the run (travelled, to go, to the next stop): only for a fresh GPS fix between two stops.
     val runDistance = remember(detail, position, vehicleFreshness) {
         if (vehicleFreshness == Freshness.LIVE) org.southtyrol.transit.model.RouteDistance.of(detail.shape, detail.stops, position) else null
@@ -363,7 +366,7 @@ private fun TripContent(
         title = {
             LineBadge(detail.route.shortName.ifBlank { detail.route.longName }, detail.route.mode, color = detail.route.color, textColor = detail.route.textColor)
             Text(
-                detail.trip.headsign, style = MaterialTheme.typography.titleLarge, maxLines = 1,
+                destination, style = MaterialTheme.typography.titleLarge, maxLines = 1,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                 modifier = Modifier.padding(start = 12.dp).weight(1f),
             )
@@ -384,7 +387,7 @@ private fun TripContent(
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(bottom = 12.dp)) {
                 LineBadge(detail.route.shortName.ifBlank { detail.route.longName }, detail.route.mode, color = detail.route.color, textColor = detail.route.textColor)
                 Text(
-                    detail.trip.headsign, style = MaterialTheme.typography.titleLarge, maxLines = 2,
+                    destination, style = MaterialTheme.typography.titleLarge, maxLines = 2,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                     modifier = Modifier.semantics { heading() },
                 )

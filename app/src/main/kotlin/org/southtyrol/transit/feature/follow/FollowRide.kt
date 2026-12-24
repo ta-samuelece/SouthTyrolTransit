@@ -78,10 +78,11 @@ fun TripDetail.canFollow(now: Instant): Boolean {
 
 /**
  * The [RideSession] that follows this run; [liveRef] is the journey planner's reference it was opened with,
- * if any, and [marked] the index in [TripDetail.stops] of the call picked on a stop's board.
+ * if any, and [marked] the index in [TripDetail.stops] of the call picked on a stop's board. [from] is the call
+ * the ride starts at, or the last one the vehicle served, for naming where it goes ([TripDetail.destination]).
  */
-fun TripDetail.rideSession(liveRef: String = "", marked: Int? = null): RideSession =
-    RideSession(trip.id, serviceDate, liveRef, route.shortName.ifBlank { route.longName }, route.mode, trip.headsign, marked?.let { stops.getOrNull(it)?.sequence })
+fun TripDetail.rideSession(liveRef: String = "", marked: Int? = null, from: Int? = marked): RideSession =
+    RideSession(trip.id, serviceDate, liveRef, route.shortName.ifBlank { route.longName }, route.mode, destination(from), marked?.let { stops.getOrNull(it)?.sequence })
 
 /** Following a ride from a screen: the ride followed now, [request] to start one, [stop]. */
 class RideFollower(val ride: RideSession?, val request: (RideSession) -> Unit, val stop: () -> Unit)

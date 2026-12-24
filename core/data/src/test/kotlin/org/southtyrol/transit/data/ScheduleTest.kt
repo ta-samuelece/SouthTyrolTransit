@@ -71,7 +71,7 @@ class FakeUserDao : UserDao {
 
 /** Builds a tiny but tricky GTFS feed: past-midnight trips, calendar exceptions, translations, platforms. */
 object SyntheticGtfs {
-    fun zip(dir: File, variant: String = "a", brokenStopTimes: Boolean = false): File {
+    fun zip(dir: File, variant: String = "a", brokenStopTimes: Boolean = false, viaTrip: Boolean = false): File {
         val files = mapOf(
             "agency.txt" to "agency_id,agency_name,agency_url,agency_timezone,agency_lang\nsta,STA,https://example.org,Europe/Rome,IT\n",
             "stops.txt" to """
@@ -83,13 +83,16 @@ object SyntheticGtfs {
                 """.trimIndent() + "\n",
             "routes.txt" to "route_id,agency_id,route_short_name,route_long_name,route_type,route_color\nr201,sta,201,Bolzano - Merano,3,FFEE00\nrR,sta,R,,2,\n",
             "trips.txt" to "route_id,service_id,trip_id,shape_id,trip_headsign,direction_id,trip_short_name,bikes_allowed\n" +
-                "r201,WK,t1,s1,Merano,0,,2\nr201,WK,t2,s1,Merano,0,,\nrR,SUN,t3,,Bressanone,1,R 1834,1\nr201,WK,t4$variant,s1,Merano,0,,0\n",
+                "r201,WK,t1,s1,Merano,0,,2\nr201,WK,t2,s1,Merano,0,,\nrR,SUN,t3,,Bressanone,1,R 1834,1\nr201,WK,t4$variant,s1,Merano,0,,0\n" +
+                // Named after a place it only passes: Merano - Bressanone - Merano - Bolzano.
+                (if (viaTrip) "r201,WK,t5,,Bressanone,1,,\n" else ""),
             "stop_times.txt" to buildString {
                 append("trip_id,arrival_time,departure_time,stop_id,stop_sequence,pickup_type,drop_off_type,shape_dist_traveled\n")
                 append("t1,08:00:00,08:00:00,it:1:100:1:1,1,0,0\nt1,08:40:00,08:40:00,it:1:200:0:1,2,0,0\n")
                 append("t2,24:30:00,24:30:00,it:1:100:1:2,1,0,0\nt2,25:10:00,25:10:00,it:1:200:0:1,2,0,0\n")
                 append("t3,09:00:00,09:00:00,it:1:100:1:2,1,0,0,0.00\nt3,09:30:00,09:30:00,it:1:300:0:1,2,0,0,40112.55\n")
                 append("t4$variant,10:00:00,10:00:00,it:1:100:1:1,1,0,0\nt4$variant,10:40:00,10:40:00,it:1:200:0:1,2,0,0\n")
+                if (viaTrip) append("t5,11:00:00,11:00:00,it:1:200:0:1,1,0,0\nt5,11:20:00,11:20:00,it:1:300:0:1,2,0,0\nt5,11:40:00,11:40:00,it:1:200:0:1,3,0,0\nt5,12:20:00,12:20:00,it:1:100:1:1,4,0,0\n")
                 if (brokenStopTimes) repeat(5) { append("ghost,10:00:00,10:00:00,nowhere,$it,0,0\n") }
             },
             "calendar.txt" to "service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date\nWK,1,1,1,1,1,0,0,20260101,20261231\n",
@@ -97,7 +100,7 @@ object SyntheticGtfs {
             "shapes.txt" to "shape_id,shape_pt_lat,shape_pt_lon,shape_pt_sequence\ns1,46.4966,11.3580,1\ns1,46.55,11.30,2\ns1,46.5501,11.3001,3\ns1,46.6720,11.1500,4\n",
             "translations.txt" to "table_name,field_name,language,translation,record_id\nstops,stop_name,de,\"Bozen, Bahnhof\",it:1:100:1:1\nstops,stop_name,de,\"Bozen, Bahnhof\",it:1:100:1:2\ntrips,trip_headsign,de,Meran,t1\n",
         )
-        val file = File(dir, "gtfs-$variant-$brokenStopTimes.zip")
+        val file = File(dir, "gtfs-$variant-$brokenStopTimes-$viaTrip.zip")
         ZipOutputStream(file.outputStream()).use { zip ->
             for ((name, content) in files) {
                 zip.putNextEntry(ZipEntry(name)); zip.write(content.toByteArray()); zip.closeEntry()
@@ -175,6 +178,22 @@ class ScheduleTest {
         assertEquals(2, trip.stops.size)
         assertEquals("Bozen, Bahnhof", trip.stops.first().stop.name)
         assertEquals(LocalTime.of(1, 10), trip.stops.last().scheduledArrival.atZone(TransitZone).toLocalTime())
+    }
+
+    @Test fun aDestinationAlreadyPassedGivesWayToTheLastStop() = runTest {
+        assertTrue(store.importFile(SyntheticGtfs.zip(context.cacheDir, viaTrip = true), emptyMap()))
+        suspend fun board(station: String, language: String) =
+            schedule.scheduledDepartures(listOf(station), at("2026-10-02", "10:50"), at("2026-10-02", "13:00"), false, language, 50).map { it.destination }
+        // Merano is called at twice: before Bressanone, and after it on the way to Bolzano.
+        assertEquals(listOf("Bressanone", "Bolzano, Stazione"), board("it:1:200", "it"))
+        assertEquals(listOf("Bressanone", "Bozen, Bahnhof"), board("it:1:200", "de"))
+        assertEquals(listOf("Bolzano, Stazione"), board("it:1:300", "it"))
+
+        val trip = schedule.trip("t5", LocalDate.of(2026, 10, 2), "de")!!
+        assertEquals("Bressanone", trip.destination(null))
+        assertEquals("Bressanone", trip.destination(0))
+        assertEquals("Bozen, Bahnhof", trip.destination(2))
+        assertNull(schedule.trip("t1", LocalDate.of(2026, 10, 2), "de")!!.trip.headsignPassedFrom)
     }
 
     @Test fun missingGermanStopNamesAreFilledOnceAndFeedNamesWin() = runTest {

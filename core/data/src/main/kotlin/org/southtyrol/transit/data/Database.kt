@@ -154,6 +154,9 @@ data class LineRow(val lineKey: String, val shortName: String, val longName: Str
 
 data class VariantRow(val routeId: String, val direction: Int, val shapeId: String, val headsign: String, val sampleTrip: String, val trips: Int)
 
+/** One call of a run: its stop, with the feed's own (Italian) name. */
+data class CallNameRow(val tripId: String, val stopId: String, val name: String, val sequence: Int)
+
 data class VariantTripRow(val tripId: String, val serviceId: String, val departure: Int, val headsign: String, val stopId: String, val sequence: Int)
 
 @Dao
@@ -296,6 +299,25 @@ interface ScheduleDao {
         """,
     )
     suspend fun tripStops(tripIdx: Int): List<TripStopRow>
+
+    @Query(
+        """
+        SELECT t.id AS tripId, s.id AS stopId, s.name, st.sequence
+        FROM trips t JOIN stop_times st ON st.tripIdx = t.idx AND st.sequence = (SELECT MAX(x.sequence) FROM stop_times x WHERE x.tripIdx = t.idx)
+        JOIN stops s ON s.idx = st.stopIdx
+        WHERE t.id IN (:tripIds)
+        """,
+    )
+    suspend fun lastCalls(tripIds: Collection<String>): List<CallNameRow>
+
+    @Query(
+        """
+        SELECT t.id AS tripId, s.id AS stopId, s.name, st.sequence
+        FROM trips t JOIN stop_times st ON st.tripIdx = t.idx JOIN stops s ON s.idx = st.stopIdx
+        WHERE t.id IN (:tripIds) ORDER BY st.tripIdx, st.sequence
+        """,
+    )
+    suspend fun calls(tripIds: Collection<String>): List<CallNameRow>
 
     @Query("SELECT * FROM routes WHERE id IN (:ids)") suspend fun routes(ids: Collection<String>): List<RouteRow>
     @Query("SELECT * FROM agency") suspend fun agencies(): List<AgencyRow>

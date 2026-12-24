@@ -132,6 +132,8 @@ data class Trip(
     /** The run's public name, e.g. the train number "R 1834" (GTFS `trip_short_name`); empty when not published. */
     val shortName: String = "",
     val bikes: Bikes = Bikes.UNKNOWN,
+    /** The index of the call from which [headsign] lies behind the vehicle ([Destinations]); null when it never does. */
+    val headsignPassedFrom: Int? = null,
 )
 
 data class TripStop(
@@ -183,6 +185,12 @@ data class TripDetail(
     val vehicle: Vehicle? = null,
     val observedAt: Instant? = null,
 ) {
+    /** Where the run goes, seen from the call at index [from]: its headsign, or its last stop once the headsign is passed. */
+    fun destination(from: Int?): String {
+        val passed = trip.headsignPassedFrom
+        return if (from != null && passed != null && from >= passed) stops.lastOrNull()?.stop?.name ?: trip.headsign else trip.headsign
+    }
+
     /** Length of the whole run in metres, when the timetable gives distances for its first and last stop. */
     val lengthMeters: Double?
         get() {
